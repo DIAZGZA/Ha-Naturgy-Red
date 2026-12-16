@@ -11,9 +11,10 @@ from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_URL, CONF_VERIFY_SSL
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util, slugify
@@ -32,6 +33,8 @@ from .const import (
     DATABASE,
     DOMAIN,
     FAMILIES,
+    LIVE,
+    LIVE_INTERVAL,
     MAIN_SELF,
     MAX_SILENCE,
     NOTICE_AFTER,
@@ -40,6 +43,7 @@ from .const import (
     STORAGE_VERSION,
     UPDATE_INTERVAL,
 )
+from .energy import EnergyReader
 from .link import LinkClient, LinkCodeError, LinkError
 from .solar import CONF_COST, CONF_SOLAR
 
@@ -59,6 +63,7 @@ class NaturgyCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
     """Pregunta al servidor principal si hay algo nuevo."""
 
     config_entry: NaturgyConfigEntry
+    energy: EnergyReader
 
     def __init__(self, hass: HomeAssistant, entry: NaturgyConfigEntry, code: str) -> None:
         """Prepara el coordinador."""
@@ -72,6 +77,34 @@ class NaturgyCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
         self._archive = Archive(self._root / DATABASE, entry.unique_id or entry.entry_id)
         self._store = data_store(hass, entry.entry_id)
         self._last_contact = dt_util.utcnow()
+        # None: el principal no tiene lecturas en directo o no acepta el código.
+        self._live: bool | None = None
+        self._asking = False
+
+    @callback
+    def async_start_live(self) -> None:
+        """Intercambia las lecturas mientras la integración esté cargada."""
+        self.config_entry.async_on_unload(
+            async_track_time_interval(self.hass, self.async_ask_live, LIVE_INTERVAL)
+        )
+
+    async def async_ask_live(self, _now: Any = None) -> None:
+        """Envía las lecturas de aquí y recibe las del principal."""
+        if self._asking or self._live is None:
+            return
+        if not (self._live or self.energy.configured):
+            return
+        self._asking = True
+        try:
+            answer = await self._link.async_ask(LIVE, lecturas=self.energy.local)
+            self.energy.async_set_remote(answer.get(LIVE))
+        except LinkCodeError:
+            # No se insiste: muchos intentos bloquearían la dirección en el principal.
+            self._live = None
+        except LinkError as err:
+            _LOGGER.debug("Sin lecturas en directo: %s", err)
+        finally:
+            self._asking = False
 
     async def async_load(self) -> None:
         """Recupera lo guardado, para tener datos aunque el principal esté apagado."""
@@ -94,6 +127,7 @@ class NaturgyCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
     async def async_force_refresh(self) -> None:
         """Pregunta ahora al servidor principal. No consulta Naturgy."""
         await self.async_refresh()
+        await self.async_ask_live()
 
     async def _async_update_data(self) -> dict[str, Any]:
         previous = self.data
@@ -122,6 +156,7 @@ class NaturgyCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
         data["archivos"] = await self._sync_pdfs(
             data, (previous or {}).get("archivos", {})
         )
+        self._live = answer.get(LIVE)
         before = (previous or {}).get(MAIN_SELF)
         data.pop(MAIN_SELF, None)
         if MAIN_SELF in answer:

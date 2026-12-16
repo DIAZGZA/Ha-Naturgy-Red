@@ -17,7 +17,7 @@ El botón ⟳ del segundo servidor pregunta al **principal**, no a Naturgy. Para
 
 ## 📡 Qué se envía
 
-- **Sí:** viviendas con su dirección y CUPS, facturas, consumo, monedero, movimientos, datos de las placas, la lectura del sensor de autoconsumo y los PDF guardados en el principal.
+- **Sí:** viviendas con su dirección y CUPS, facturas, consumo, monedero, movimientos, datos de las placas, la lectura del sensor de autoconsumo, las lecturas de la pestaña Solar y los PDF guardados en el principal.
 - **No:** la contraseña ni el DNI con el que entras. El PDF de una factura sí puede llevar el DNI impreso.
 
 Cada servidor puede poner sus propios nombres a las viviendas. Se usan en el panel y en las carpetas.
@@ -41,6 +41,17 @@ Se rellena **una sola vez, en el principal**: **Ha-Naturgy → Configurar → Am
 - Para recibir el autoconsumo, los dos servidores necesitan la versión 0.3.0 o posterior.
 
 Si configuraste el segundo con una versión anterior, sigue usando los datos que pusiste entonces. Elige **usar los datos del servidor principal** para que se actualicen solos.
+
+## ⚡ Solar, en directo
+
+Elige los sensores del inversor en el servidor que los tenga: en el principal, en **Ha-Naturgy → Configurar**; en el segundo, en **Naturgy Red → Configurar**. La opción se llama **Energía solar en directo** en los dos.
+
+- Los dos servidores se intercambian las lecturas cada 30 segundos. Si un dato está en los dos, cada uno usa el suyo.
+- Solo viajan números y el estado del cargador, cifrados con el código de enlace. Los nombres de tus sensores no se envían.
+- Si se corta la conexión, lo que venía en directo del otro servidor desaparece a los 5 minutos.
+- El principal necesita Ha-Naturgy 0.5.0 o posterior, y los dos, Naturgy Red 0.4.0 o posterior. Tras actualizar o elegir sensores en el principal, pulsa ⟳ en el segundo o espera una hora.
+
+Los cálculos se explican en la [guía de Ha-Naturgy](https://github.com/DIAZGZA/Ha-Naturgy/blob/main/DOCS.md#-solar).
 
 ## 🌐 Tipos de conexión
 

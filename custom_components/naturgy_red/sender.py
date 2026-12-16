@@ -28,6 +28,7 @@ from .const import (
     CONF_SOURCE,
     DOMAIN,
     LINK_PATH,
+    LIVE,
     MAIN_SELF,
     PDF_FOLDER,
     PROTOCOL,
@@ -39,7 +40,7 @@ from .solar import CONF_SELF, CONF_SOLAR
 
 _LOGGER = logging.getLogger(__name__)
 
-MAX_QUESTION = 4096
+MAX_QUESTION = 16384
 # Lo que se envía. El DNI y la contraseña no están en estos datos.
 FIELDS = (
     "updated",
@@ -74,6 +75,14 @@ def self_reading(hass: HomeAssistant, entity_id: str) -> float | None:
     return round(EnergyConverter.convert(value, unit, UnitOfEnergy.KILO_WATT_HOUR), 3)
 
 
+def source_runtime(hass: HomeAssistant, account: str) -> Any:
+    """El Ha-Naturgy en marcha de una cuenta, o None."""
+    for entry in hass.config_entries.async_entries(SOURCE_DOMAIN):
+        if account_id(entry) == account and entry.state is ConfigEntryState.LOADED:
+            return getattr(entry, "runtime_data", None)
+    return None
+
+
 def source_data(hass: HomeAssistant, account: str) -> dict[str, Any] | None:
     """Últimos datos leídos por Ha-Naturgy, o None si aún no los tiene."""
     for entry in hass.config_entries.async_entries(SOURCE_DOMAIN):
@@ -86,6 +95,9 @@ def source_data(hass: HomeAssistant, account: str) -> dict[str, Any] | None:
             result = {**data, CONF_SOLAR: {k: v for k, v in solar.items() if k != CONF_SELF}}
             if solar.get(CONF_SELF):
                 result[MAIN_SELF] = self_reading(hass, solar[CONF_SELF])
+            if reader := getattr(entry.runtime_data, "energy", None):
+                # Desde la versión 0.5 de Ha-Naturgy hay lecturas en directo.
+                result[LIVE] = reader.configured
             return result
     return None
 
@@ -130,7 +142,7 @@ def _answer(
     payload |= {"cuenta": account, "disponibles": sorted(data["archivos"])}
     mark = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
     # La lectura cambia a todas horas: va aparte, para no reenviar todo lo demás.
-    reading = {MAIN_SELF: data[MAIN_SELF]} if MAIN_SELF in data else {}
+    reading = {k: data[k] for k in (MAIN_SELF, LIVE) if k in data}
     if question.get("huella") == mark:
         return {"igual": True, **reading}
     return {"datos": payload, "huella": mark, **reading}
@@ -181,7 +193,16 @@ class SendView(HomeAssistantView):
         if not (data := source_data(self._hass, account)):
             return refuse("espera", HTTPStatus.SERVICE_UNAVAILABLE)
 
+        live: dict[str, Any] | None = None
+        if question["pedir"] == LIVE:
+            reader = getattr(source_runtime(self._hass, account), "energy", None)
+            if reader:
+                reader.async_set_remote(question.get(LIVE))
+            live = {LIVE: reader.local if reader else {}}
+
         def build() -> bytes:
+            if live is not None:
+                return seal(sender.code, {**live, "n": question["n"]})
             root = Path(self._hass.config.path(PDF_FOLDER))
             answer = _answer(question, data, account, root)
             return seal(sender.code, {**answer, "n": question["n"]})

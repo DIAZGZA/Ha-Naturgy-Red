@@ -34,6 +34,7 @@ Con este repositorio **solo se conecta uno**. El otro recibe los datos de él, a
 - **Una sola conexión a Naturgy.** El segundo servidor no conoce tu DNI ni tu contraseña.
 - **Los mismos datos en las dos casas:** sensores, tarjeta, contratos y monedero.
 - **La amortización, sin repetir nada:** coste, ayudas, IBI y autoconsumo se ponen una vez en el principal.
+- **La energía solar en directo** en las dos casas: cada servidor aporta los sensores que tiene y los dos lo ven todo.
 - **Las facturas en PDF** de las viviendas que elijas en cada servidor.
 - **Otra copia del histórico** en la otra casa, en su propia base de datos.
 

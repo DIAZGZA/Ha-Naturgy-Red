@@ -1,7 +1,7 @@
 {
   "domain": "naturgy_red",
   "name": "Naturgy Red (no oficial)",
-  "after_dependencies": ["backup"],
+  "after_dependencies": ["backup", "energy", "recorder"],
   "categories": ["energy.meters_monitoring"],
   "codeowners": ["@DIAZGZA"],
   "config_flow": true,
@@ -11,5 +11,5 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/DIAZGZA/Ha-Naturgy-Red/issues",
   "requirements": [],
-  "version": "0.3.1"
+  "version": "0.4.0"
 }

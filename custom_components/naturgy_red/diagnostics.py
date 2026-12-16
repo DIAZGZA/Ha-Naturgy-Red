@@ -8,6 +8,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
 from .const import CONF_HOMES, CONF_ROLE, CONF_SOURCE, MAIN_SELF, ROLE_SEND
+from .energy import CONF_ENERGY
 from .sender import source_data
 from .solar import CONF_COST, CONF_SOLAR
 
@@ -25,6 +26,12 @@ async def async_get_config_entry_diagnostics(
         data = entry.runtime_data.data
         result = {
             "ultima_recogida_correcta": entry.runtime_data.last_update_success,
+            "energia_elegida": sorted(entry.options.get(CONF_ENERGY) or {}),
+            "energia_recibida": {
+                k: sorted(v)
+                for k, v in entry.runtime_data.energy.reading.items()
+                if isinstance(v, dict)
+            },
             "viviendas_elegidas": len(entry.options.get(CONF_HOMES, [])),
         }
     result = {"modo": role, **result}

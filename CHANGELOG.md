@@ -1,5 +1,12 @@
 # Historial de cambios
 
+## 0.4.0 · 16/12/2026
+
+- **Nuevo:** pestaña **Solar**, igual que en el principal. Las lecturas se intercambian cada 30 segundos, cifradas.
+- **Nuevo:** en **Configurar → Energía solar en directo** puedes elegir los sensores de este servidor, como el consumo de su vivienda. También se ven en el principal.
+
+Necesita Ha-Naturgy 0.5.0 y Naturgy Red 0.4.0 en el principal.
+
 ## 0.3.1 · 16/12/2026
 
 - **Corregido:** en el móvil o con la tarjeta estrecha, la pestaña **Amortización** quedaba escondida. Ahora las pestañas que no caben pasan a otra línea.

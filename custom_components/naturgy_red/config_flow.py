@@ -51,6 +51,13 @@ from .const import (
     ROLE_SEND,
     SOURCE_DOMAIN,
 )
+from .energy import (
+    CONF_ENERGY,
+    async_energy_suggestions,
+    energy_errors,
+    energy_options,
+    energy_schema,
+)
 from .link import (
     LinkClient,
     LinkCodeError,
@@ -396,10 +403,27 @@ class NaturgyRedOptionsFlow(OptionsFlowWithReload):
         """Elige la pantalla según el modo."""
         if self.config_entry.data[CONF_ROLE] == ROLE_SEND:
             return await self.async_step_code()
-        menu = ["homes", "solar"]
+        menu = ["homes", "energy", "solar"]
         if self.config_entry.options.get(CONF_SOLAR):
             menu.append("solar_main")
         return self.async_show_menu(step_id="init", menu_options=menu)
+
+    async def async_step_energy(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Sensores de este servidor. Los demás llegan del principal."""
+        options = self.config_entry.options
+        errors: dict[str, str] = {}
+        if user_input is None:
+            saved = options.get(CONF_ENERGY) or await async_energy_suggestions(self.hass)
+        else:
+            saved = energy_options(user_input)
+            errors = energy_errors(self.hass, saved)
+            if not errors:
+                return self.async_create_entry(data={**options, CONF_ENERGY: saved})
+        return self.async_show_form(
+            step_id="energy", data_schema=energy_schema(saved), errors=errors
+        )
 
     async def async_step_solar_main(
         self, user_input: dict[str, Any] | None = None

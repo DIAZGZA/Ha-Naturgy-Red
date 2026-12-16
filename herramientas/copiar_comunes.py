@@ -11,6 +11,7 @@ TARGET = Path(__file__).parents[1] / "custom_components/naturgy_red"
 FILES = {
     "archive.py": "archive.py",
     "button.py": "refresh_button.py",
+    "energy.py": "energy.py",
     "secret.py": "secret.py",
     "sensor.py": "home_sensor.py",
     "solar.py": "solar.py",
@@ -31,6 +32,10 @@ CARD = (
     (
         "indica el coste de las placas en Dispositivos y servicios → Naturgy → Configurar.",
         "indica el coste de las placas en el servidor principal, en Naturgy → Configurar.",
+    ),
+    (
+        "elige los sensores de tu inversor en Dispositivos y servicios → Naturgy → Configurar",
+        "elige los sensores de tu inversor, en este servidor o en el principal, en Naturgy → Configurar",
     ),
     (
         "Leyendo tus datos de Naturgy. La primera vez tarda un par de minutos.",

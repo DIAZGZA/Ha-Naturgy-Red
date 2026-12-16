@@ -15,6 +15,7 @@ from yarl import URL
 
 from custom_components.naturgy_red import link, sender
 from custom_components.naturgy_red.const import DOMAIN
+from custom_components.naturgy_red.energy import EnergyReader
 from custom_components.naturgy_red.diagnostics import (
     async_get_config_entry_diagnostics,
 )
@@ -80,6 +81,8 @@ class Main:
         self.down = None
         self.solar = {"solar_cost": 5000}
         self.extra = {}
+        self.live = {}
+        self.received = None
 
     async def ask(self, client, request, **details):
         if self.down:
@@ -87,6 +90,9 @@ class Main:
         if client._code != self.code:
             raise link.LinkCodeError("no")
         self.asked.append(request)
+        if request == "lecturas":
+            self.received = details["lecturas"]
+            return {"lecturas": self.live}
         data = {**self.data, "solar": self.solar, **self.extra}
         answer = sender._answer({"pedir": request, **details}, data, "cuenta", self.root)
         return json.loads(json.dumps(answer))
@@ -384,6 +390,40 @@ async def test_payback_follows_the_main_server(hass, main):
     assert not has(hass, entry, "solar_net_cost")
 
 
+async def test_live_readings(hass, main):
+    """Recibe las del principal y envía las suyas, solo si el principal sabe."""
+    entry = await receive(hass, main)
+    ask = entry.runtime_data.async_ask_live
+    await ask()
+    assert "lecturas" not in main.asked
+    main.extra = {"lecturas": True}
+    main.live = {"ahora": {"solar": 2500, "red": -900}, "periodo": {"exportado": 90, "importado": 30}, "desde": "2026-01-04"}
+    await refresh(hass, entry)
+    now = value(hass, entry, "energy_now")
+    assert (now.state, now.attributes["ahora"]["red"]) == ("2500.0", -900)
+    assert float(value(hass, entry, "virtual_battery_kwh").state) == 60
+    assert main.received == {}
+    # El consumo de esta vivienda solo se mide aquí.
+    hass.states.async_set("sensor.casa", "0.4", {"unit_of_measurement": "kW"})
+    options = hass.config_entries.options
+    menu = await options.async_init(entry.entry_id)
+    form = await options.async_configure(menu["flow_id"], {"next_step_id": "energy"})
+    groups = dict.fromkeys(("sun", "grid", "battery", "car"), {})
+    await options.async_configure(form["flow_id"], {**groups, "house": {"other_power": "sensor.casa"}})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert main.received == {"ahora": {"otra": 400}}
+    assert value(hass, entry, "energy_now").attributes["ahora"] == {"solar": 2500, "red": -900, "otra": 400}
+    # Si cambia el código, deja de preguntar hasta que se ponga el nuevo.
+    main.code = link.new_code()
+    await ask()
+    main.code = entry.runtime_data._link._code
+    main.asked.clear()
+    await ask()
+    assert main.asked == []
+    await refresh(hass, entry)
+    assert main.asked == ["datos", "lecturas"]
+
+
 async def test_own_payback_data(hass, main):
     """Se pueden poner datos distintos aquí, y volver a los del principal."""
     main.extra = {"autoconsumo": 10}
@@ -395,20 +435,20 @@ async def test_own_payback_data(hass, main):
         assert menu["menu_options"] == expected
         return await options.async_configure(menu["flow_id"], {"next_step_id": step})
 
-    form = await choose("solar", ["homes", "solar"])
+    form = await choose("solar", ["homes", "energy", "solar"])
     assert suggested(form)["solar_cost"] == 5000
     await options.async_configure(form["flow_id"], {"solar_cost": 7000, "solar_grant_state": "none"})
     await hass.async_block_till_done(wait_background_tasks=True)
     main.solar = {"solar_cost": 9000}
     await refresh(hass, entry)
     assert solar_state(hass, entry) == (7000, "10")
-    result = await choose("solar_main", ["homes", "solar", "solar_main"])
+    result = await choose("solar_main", ["homes", "energy", "solar", "solar_main"])
     assert result["type"] == "create_entry"
     await hass.async_block_till_done(wait_background_tasks=True)
     assert solar_state(hass, entry) == (9000, "10")
     assert entry.options["homes"] == ["S2"]
     # Guardar el formulario vacío no deja el servidor sin datos.
-    form = await choose("solar", ["homes", "solar"])
+    form = await choose("solar", ["homes", "energy", "solar"])
     await options.async_configure(form["flow_id"], {"solar_grant_state": "none"})
     await hass.async_block_till_done(wait_background_tasks=True)
     assert "solar" not in entry.options
@@ -481,7 +521,7 @@ async def test_real_conversation(hass, tmp_path, hass_client_no_auth):
         assert b"Piso" not in await raw.read()
         with pytest.raises(link.LinkCodeError):
             await client(link.new_code()).async_ask("datos")
-        assert (await web.post(link.LINK_PATH, data=b"x" * 5000)).status == 413
+        assert (await web.post(link.LINK_PATH, data=b"x" * 20000)).status == 413
         assert (await web.get(link.LINK_PATH)).status == 405
         other = await web.post(link.LINK_PATH, data=link.seal(code, {"v": 99, "n": "a", "pedir": "datos"}))
         assert other.status == 409
@@ -490,6 +530,15 @@ async def test_real_conversation(hass, tmp_path, hass_client_no_auth):
         source.runtime_data.data = None
         with pytest.raises(link.LinkNotReadyError):
             await client().async_ask("datos")
+
+    # Las lecturas en directo van en los dos sentidos.
+    reader = EnergyReader(hass, MockConfigEntry(options={"energy": {"solar_power": "sensor.sol"}}), None)
+    hass.states.async_set("sensor.sol", "900", {"unit_of_measurement": "W"})
+    source.runtime_data = SimpleNamespace(data=copy.deepcopy(SOURCE), energy=reader)
+    assert (await client().async_ask("datos", huella=answer["huella"]))["lecturas"] is True
+    got = await client().async_ask("lecturas", lecturas={"ahora": {"otra": 350, "malo": "x"}})
+    assert got["lecturas"] == {"ahora": {"solar": 900}}
+    assert reader.reading["ahora"] == {"solar": 900, "otra": 350}
 
     # Un código nuevo invalida el anterior.
     source.runtime_data.data = copy.deepcopy(SOURCE)

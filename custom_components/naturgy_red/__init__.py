@@ -17,6 +17,7 @@ from homeassistant.helpers.typing import ConfigType
 from .backup import async_check_backups, async_clear_issues
 from .const import CONF_CODE, CONF_ROLE, DOMAIN, ROLE_SEND
 from .coordinator import NO_CONTACT, NaturgyCoordinator, data_store
+from .energy import EnergyReader
 from .frontend import async_register_frontend
 from .secret import async_decrypt, key_store
 from .sender import Sender, SendView
@@ -53,8 +54,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     await async_register_frontend(hass)
     coordinator = NaturgyCoordinator(hass, entry, code)
     await coordinator.async_load()
+    coordinator.energy = EnergyReader(hass, entry, coordinator)
     entry.runtime_data = coordinator
     await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry))
+    coordinator.energy.async_start(entry)
+    coordinator.async_start_live()
     entry.async_on_unload(async_at_started(hass, async_check_backups))
     entry.async_on_unload(
         async_track_time_interval(
@@ -63,7 +67,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
     # La primera vez trae todas las facturas y puede tardar: va en segundo plano.
     entry.async_create_background_task(
-        hass, coordinator.async_refresh(), f"{DOMAIN}_primera_recogida"
+        hass, coordinator.async_force_refresh(), f"{DOMAIN}_primera_recogida"
     )
     return True
 

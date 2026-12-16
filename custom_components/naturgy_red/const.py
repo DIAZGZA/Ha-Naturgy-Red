@@ -34,6 +34,9 @@ DATABASE = "naturgy_energia.db"
 # Preguntar es barato: si no hay nada nuevo, la respuesta ocupa unos bytes.
 UPDATE_INTERVAL = timedelta(hours=1)
 RETRY_INTERVAL = timedelta(minutes=10)
+# Lecturas en directo de las placas, en los dos sentidos.
+LIVE_INTERVAL = timedelta(seconds=30)
+LIVE = "lecturas"
 # Sin contacto con el principal: primero avisa, y después los datos caducan.
 NOTICE_AFTER = timedelta(days=1)
 MAX_SILENCE = timedelta(days=7)
