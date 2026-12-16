@@ -1,5 +1,10 @@
 # Historial de cambios
 
+## 0.3.1 · 16/12/2026
+
+- **Corregido:** en el móvil o con la tarjeta estrecha, la pestaña **Amortización** quedaba escondida. Ahora las pestañas que no caben pasan a otra línea.
+- **Documentación:** cómo mostrar la tarjeta en todo el ancho de la página.
+
 ## 0.3.0 · 16/12/2026
 
 - **Nuevo:** el segundo servidor recibe del principal todos los datos de amortización y se mantienen al día. Ya no se preguntan al configurarlo.

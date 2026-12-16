@@ -85,6 +85,19 @@ Los botones abren el Home Assistant que tengas guardado en [My Home Assistant](h
 
 Los datos de **amortización** llegan solos del principal, también cuando los cambies.
 
+## 🎴 La tarjeta en todo el ancho
+
+**¿Sale en media página?** En una vista de secciones, la tarjeta solo ocupa una columna. Para que use todo el ancho, pon el **tipo de vista** en **Panel (una sola tarjeta)**. En YAML:
+
+```yaml
+views:
+  - type: panel
+    title: Naturgy
+    path: naturgy
+    cards:
+      - type: custom:ha-naturgy-red-card
+```
+
 ## 🔒 Seguridad
 
 - Todo viaja **cifrado con el código de enlace**, también si la conexión es HTTP.
