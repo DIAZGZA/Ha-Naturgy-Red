@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.4.1 · 16/12/2026
+
+- **Corregido:** si el cargador da su estado como un número, la pestaña Solar ya no dice «Conectado» sin saberlo.
+
 ## 0.4.0 · 16/12/2026
 
 - **Nuevo:** pestaña **Solar**, igual que en el principal. Las lecturas se intercambian cada 30 segundos, cifradas.
