@@ -2,6 +2,7 @@
   "domain": "naturgy_red",
   "name": "Naturgy Red (no oficial)",
   "after_dependencies": ["backup"],
+  "categories": ["energy.meters_monitoring"],
   "codeowners": ["@DIAZGZA"],
   "config_flow": true,
   "dependencies": ["frontend", "http"],
