@@ -1,5 +1,9 @@
 # Historial de cambios
 
+## 0.2.1 · 16/12/2026
+
+- **Cambio:** icono y logotipo propios, en lugar de los de Naturgy.
+
 ## 0.2.0 · 16/12/2026
 
 - **Nuevo:** al configurar el segundo servidor eliges la conexión: Nabu Casa, dominio propio o VPN. Se puede cambiar después con **Reconfigurar**.

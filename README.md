@@ -9,7 +9,7 @@
 </p>
 
 > [!WARNING]
-> **Proyecto no oficial, sin relación con Naturgy.** El nombre y el logotipo pertenecen a su propietario.
+> **Proyecto no oficial, sin relación con Naturgy.** La marca Naturgy pertenece a su propietario.
 
 Complementa a [Ha-Naturgy](https://github.com/DIAZGZA/Ha-Naturgy), que no cambia. Si solo tienes un Home Assistant, no necesitas este repositorio.
 
