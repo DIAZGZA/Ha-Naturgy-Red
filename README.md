@@ -83,3 +83,7 @@ En **HACS → ⋮ → Repositorios personalizados**, añade `https://github.com/
 
 - 📘 [**Guía completa**](DOCS.md)
 - 📝 [**Historial de cambios**](CHANGELOG.md)
+
+## ⚖️ Licencia
+
+[MIT](LICENSE). La marca Naturgy no está incluida: pertenece a su propietario.
