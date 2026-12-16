@@ -1,3 +1,7 @@
+<p align="center">
+  <a href="README.md"><img src="custom_components/naturgy_red/brand/logo@2x.png" alt="Ha-Naturgy Red" width="420"></a>
+</p>
+
 # 📘 Guía de Ha-Naturgy Red
 
 Los sensores, la tarjeta y los cálculos son los de Ha-Naturgy: se explican en [su guía](https://github.com/DIAZGZA/Ha-Naturgy/blob/main/DOCS.md). Aquí está solo lo propio del enlace.
