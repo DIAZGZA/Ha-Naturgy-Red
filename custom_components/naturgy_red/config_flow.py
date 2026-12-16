@@ -7,18 +7,23 @@ import logging
 from typing import Any
 
 import voluptuous as vol
+from yarl import URL
 
 from homeassistant.config_entries import (
     ConfigEntry,
+    SOURCE_RECONFIGURE,
     ConfigFlow,
     ConfigFlowResult,
     OptionsFlowWithReload,
 )
-from homeassistant.const import CONF_URL, CONF_VERIFY_SSL
+from homeassistant.const import CONF_PORT, CONF_URL, CONF_VERIFY_SSL
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.network import NoURLAvailableError, get_url
 from homeassistant.helpers.selector import (
     BooleanSelector,
+    NumberSelector,
+    NumberSelectorConfig,
+    NumberSelectorMode,
     SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
@@ -38,6 +43,10 @@ from .const import (
     DOMAIN,
     FAMILIES,
     MAX_NAMES,
+    MODE_CLOUD,
+    MODE_DOMAIN,
+    MODE_VPN,
+    MODES,
     ROLE_RECEIVE,
     ROLE_SEND,
     SOURCE_DOMAIN,
@@ -48,6 +57,7 @@ from .link import (
     LinkError,
     LinkNotReadyError,
     LinkVersionError,
+    PortMismatchError,
     clean_url,
     new_code,
     valid_code,
@@ -63,16 +73,23 @@ SECRET = TextSelector(
 )
 CODE_SCHEMA = vol.Schema({vol.Required(CONF_CODE): SECRET})
 EXAMPLES = {
-    "example_cloud": "https://ejemplo.ui.nabu.casa",
-    "example_vpn": "http://10.0.0.2:8123",
+    MODE_CLOUD: "https://abcdef.ui.nabu.casa",
+    MODE_DOMAIN: "https://casa.ejemplo.com",
+    MODE_VPN: "http://10.0.0.2:8123",
 }
-RECEIVE_SCHEMA = vol.Schema(
-    {
-        vol.Required(CONF_URL): TextSelector(),
-        vol.Required(CONF_CODE): SECRET,
-        vol.Required(CONF_VERIFY_SSL, default=True): BooleanSelector(),
-    }
-)
+
+
+def link_schema(mode: str) -> vol.Schema:
+    """Dirección y código. Nabu Casa siempre tiene un certificado válido."""
+    fields: dict[Any, Any] = {vol.Required(CONF_URL): TextSelector()}
+    if mode == MODE_DOMAIN:
+        fields[vol.Optional(CONF_PORT)] = NumberSelector(
+            NumberSelectorConfig(min=1, max=65535, step=1, mode=NumberSelectorMode.BOX)
+        )
+    fields[vol.Required(CONF_CODE)] = SECRET
+    if mode != MODE_CLOUD:
+        fields[vol.Required(CONF_VERIFY_SSL, default=True)] = BooleanSelector()
+    return vol.Schema(fields)
 
 
 def _services(supply: dict[str, Any]) -> str:
@@ -149,6 +166,9 @@ class NaturgyRedConfigFlow(ConfigFlow, domain=DOMAIN):
         self._data: dict[str, Any] = {}
         self._received: dict[str, Any] = {}
         self._options: dict[str, Any] = {}
+        # Lo escrito con una dirección sin HTTPS, mientras se muestra la advertencia.
+        self._insecure: dict[str, Any] | None = None
+        self._insecure_url = ""
 
     async def async_step_user(
         self, user_input: dict[str, Any] | None = None
@@ -194,10 +214,6 @@ class NaturgyRedConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def _check(self, url: str, code: str, verify_ssl: bool) -> dict[str, str]:
         """Pide los datos al servidor principal para comprobar el enlace."""
-        try:
-            url = clean_url(url)
-        except ValueError:
-            return {CONF_URL: "invalid_url"}
         code = code.strip()
         if not valid_code(code):
             return {CONF_CODE: "invalid_code"}
@@ -224,23 +240,93 @@ class NaturgyRedConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_receive(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Pide la dirección y el código del servidor principal."""
+        """Cómo llega este servidor al principal."""
         if self.hass.config_entries.async_entries(SOURCE_DOMAIN):
             return self.async_abort(reason="has_source")
+        return self.async_show_menu(step_id=ROLE_RECEIVE, menu_options=list(MODES))
+
+    async def async_step_cloud(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Nabu Casa."""
+        return await self._async_link(MODE_CLOUD, user_input)
+
+    async def async_step_domain(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Dominio propio con HTTPS."""
+        return await self._async_link(MODE_DOMAIN, user_input)
+
+    async def async_step_vpn(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """VPN o la misma red."""
+        return await self._async_link(MODE_VPN, user_input)
+
+    async def async_step_insecure(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Advertencia: el dominio no usa HTTPS."""
+        return self.async_show_menu(
+            step_id="insecure",
+            menu_options=[MODE_DOMAIN, "insecure_ok"],
+            description_placeholders={"url": self._insecure_url},
+        )
+
+    async def async_step_insecure_ok(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """El usuario ha leído la advertencia y sigue sin HTTPS."""
+        return await self._async_link(MODE_DOMAIN, self._insecure, accepted=True)
+
+    async def _async_link(
+        self, mode: str, user_input: dict[str, Any] | None, accepted: bool = False
+    ) -> ConfigFlowResult:
+        """Pide la dirección y el código, al dar de alta o al cambiar el enlace."""
+        changing = self.source == SOURCE_RECONFIGURE
         errors: dict[str, str] = {}
         if user_input is not None:
-            errors = await self._check(
-                user_input[CONF_URL], user_input[CONF_CODE], user_input[CONF_VERIFY_SSL]
-            )
+            url = ""
+            try:
+                url = clean_url(
+                    user_input[CONF_URL],
+                    "http" if mode == MODE_VPN else "https",
+                    int(user_input.get(CONF_PORT) or 0) or None,
+                )
+            except PortMismatchError:
+                errors = {CONF_PORT: "port_mismatch"}
+            except ValueError:
+                errors = {CONF_URL: "invalid_url"}
+            if url.startswith("http://") and mode == MODE_CLOUD:
+                errors = {CONF_URL: "needs_https"}
+            elif url.startswith("http://") and mode == MODE_DOMAIN and not accepted:
+                self._insecure = user_input
+                self._insecure_url = url
+                return await self.async_step_insecure()
+            if not errors:
+                errors = await self._check(
+                    url, user_input[CONF_CODE], user_input.get(CONF_VERIFY_SSL, True)
+                )
+            if not errors and changing:
+                return await self._async_relink(self._get_reconfigure_entry())
             if not errors:
                 await self.async_set_unique_id(self._received["cuenta"])
                 self._abort_if_unique_id_configured()
                 return await self.async_step_homes()
+        elif self._insecure:
+            user_input, self._insecure = self._insecure, None
+        elif changing:
+            data = self._get_reconfigure_entry().data
+            current = URL(data[CONF_URL])
+            user_input = {CONF_URL: str(current), CONF_VERIFY_SSL: data[CONF_VERIFY_SSL]}
+            if mode == MODE_DOMAIN and current.explicit_port:
+                user_input[CONF_URL] = str(current.with_port(None).origin())
+                user_input[CONF_PORT] = current.explicit_port
         return self.async_show_form(
-            step_id=ROLE_RECEIVE,
-            data_schema=self.add_suggested_values_to_schema(RECEIVE_SCHEMA, user_input),
-            description_placeholders=EXAMPLES,
+            step_id=mode,
+            data_schema=self.add_suggested_values_to_schema(link_schema(mode), user_input),
             errors=errors,
+            description_placeholders={"example": EXAMPLES[mode]},
         )
 
     async def async_step_homes(
@@ -282,27 +368,10 @@ class NaturgyRedConfigFlow(ConfigFlow, domain=DOMAIN):
     async def async_step_reconfigure(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Cambiar la dirección o el código del servidor principal."""
-        entry = self._get_reconfigure_entry()
-        if entry.data[CONF_ROLE] == ROLE_SEND:
+        """Cambiar la conexión o el código del servidor principal."""
+        if self._get_reconfigure_entry().data[CONF_ROLE] == ROLE_SEND:
             return self.async_abort(reason="use_options")
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            errors = await self._check(
-                user_input[CONF_URL], user_input[CONF_CODE], user_input[CONF_VERIFY_SSL]
-            )
-            if not errors:
-                return await self._async_relink(entry)
-        current = user_input or {
-            CONF_URL: entry.data[CONF_URL],
-            CONF_VERIFY_SSL: entry.data[CONF_VERIFY_SSL],
-        }
-        return self.async_show_form(
-            step_id="reconfigure",
-            data_schema=self.add_suggested_values_to_schema(RECEIVE_SCHEMA, current),
-            description_placeholders=EXAMPLES,
-            errors=errors,
-        )
+        return self.async_show_menu(step_id="reconfigure", menu_options=list(MODES))
 
     async def async_step_reauth(self, entry_data: Mapping[str, Any]) -> ConfigFlowResult:
         """El servidor principal ya no acepta el código."""

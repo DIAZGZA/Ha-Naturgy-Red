@@ -9,6 +9,8 @@ SOURCE_DOMAIN = "naturgy_energia"
 CONF_ROLE = "role"
 ROLE_SEND = "send"
 ROLE_RECEIVE = "receive"
+# Cómo llega el segundo servidor al principal.
+MODE_CLOUD, MODE_DOMAIN, MODE_VPN = MODES = ("cloud", "domain", "vpn")
 # Cuenta de Ha-Naturgy que se envía.
 CONF_SOURCE = "source"
 CONF_CODE = "code"

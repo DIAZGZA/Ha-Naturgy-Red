@@ -42,6 +42,10 @@ class LinkVersionError(LinkError):
     """Los dos servidores tienen versiones que no se entienden."""
 
 
+class PortMismatchError(ValueError):
+    """La dirección ya lleva un puerto distinto del indicado."""
+
+
 def new_code() -> str:
     """Código de enlace nuevo, imposible de adivinar."""
     return Fernet.generate_key().decode()
@@ -70,12 +74,16 @@ def unseal(code: str, content: bytes) -> dict[str, Any]:
         raise LinkCodeError("el código de enlace no coincide") from err
 
 
-def clean_url(text: str) -> str:
+def clean_url(text: str, scheme: str = "http", port: int | None = None) -> str:
     """Dirección del servidor, sin la página que se haya podido copiar detrás."""
     text = text.strip()
-    url = URL(text if "://" in text else f"http://{text}")
+    url = URL(text if "://" in text else f"{scheme}://{text}")
     if url.scheme not in ("http", "https") or not url.host:
         raise ValueError(text)
+    if port:
+        if url.explicit_port not in (None, port):
+            raise PortMismatchError(text)
+        url = url.with_port(port)
     return str(url.origin())
 
 

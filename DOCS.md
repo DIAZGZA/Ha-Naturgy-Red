@@ -25,7 +25,17 @@ Cada servidor puede poner sus propios nombres a las viviendas. Se usan en el pan
 | **Principal** | Ver el código de enlace o crear uno nuevo |
 | **Segundo** | Elegir viviendas y nombres, y poner los datos de amortización |
 
-Para cambiar la dirección del principal, en el segundo: **Naturgy Red → ⋮ → Reconfigurar**.
+Para cambiar el tipo de conexión o la dirección del principal, en el segundo: **Naturgy Red → ⋮ → Reconfigurar**.
+
+## 🌐 Tipos de conexión
+
+| Conexión | Detalles |
+|---|---|
+| ☁️ **Nabu Casa** | La dirección está en el principal, en **Ajustes → Home Assistant Cloud → Control remoto** |
+| 🌐 **Dominio propio** | Puedes indicar el **puerto**. Vacío, se usa el 443 con HTTPS. Si la dirección empieza por `http://`, muestra una advertencia y tú decides si seguir. Si hay un acceso previo (Cloudflare Access, Authelia…), excluye la ruta `/api/naturgy_red/enviar`. La ruta solo responde a quien tiene el código |
+| 🔐 **VPN o la misma red** | Admite HTTP, porque los datos ya van cifrados con el código de enlace |
+
+Si usas un certificado propio, desactiva **Comprobar el certificado**.
 
 ## 🔌 Si se pierde la conexión
 
@@ -53,6 +63,7 @@ Créalo solo en el **principal**, con el plano de Ha-Naturgy.
 
 | Qué ves | Qué hacer |
 |---|---|
+| **«Naturgy ha bloqueado la petición. Espera una hora antes de repetir»** | Sale en Ha-Naturgy cuando dos servidores usan la misma cuenta. Elimina Ha-Naturgy del segundo, pon ahí Naturgy Red en modo **Recibir** y espera una hora |
 | **No hay conexión con el servidor principal** | Abre esa dirección desde la otra casa. Si no carga, falla la VPN, Nabu Casa o el dominio. Usa `https://` si tu dirección lo lleva |
 | **El servidor responde, pero todavía no envía datos** | En el principal, añade Naturgy Red en modo **Enviar** y espera a que Ha-Naturgy tenga datos |
 | **El código de enlace no es correcto** | Cópialo entero en **Naturgy Red → Configurar** del principal |

@@ -17,16 +17,12 @@
         }
       },
       "receive": {
-        "title": "Recibir los datos",
-        "description": "Copia los datos que muestra Naturgy Red en el servidor principal. Aquí no hace falta la contraseña de Naturgy.",
-        "data": {
-          "url": "Dirección del servidor principal",
-          "code": "Código de enlace",
-          "verify_ssl": "Comprobar el certificado"
-        },
-        "data_description": {
-          "url": "Por ejemplo, {example_cloud} o {example_vpn} por VPN",
-          "verify_ssl": "Desactívalo solo si tu certificado es propio. Los datos viajan cifrados igualmente"
+        "title": "¿Cómo llegas al servidor principal?",
+        "description": "Elige cómo se conecta este Home Assistant con el de la otra vivienda. Los datos viajan cifrados en los tres casos.",
+        "menu_options": {
+          "cloud": "Nabu Casa (Home Assistant Cloud)",
+          "domain": "Dominio propio",
+          "vpn": "VPN o la misma red"
         }
       },
       "homes": {
@@ -71,16 +67,12 @@
         }
       },
       "reconfigure": {
-        "title": "Cambiar el servidor principal",
-        "description": "Copia los datos que muestra Naturgy Red en el servidor principal. Aquí no hace falta la contraseña de Naturgy.",
-        "data": {
-          "url": "Dirección del servidor principal",
-          "code": "Código de enlace",
-          "verify_ssl": "Comprobar el certificado"
-        },
-        "data_description": {
-          "url": "Por ejemplo, {example_cloud} o {example_vpn} por VPN",
-          "verify_ssl": "Desactívalo solo si tu certificado es propio. Los datos viajan cifrados igualmente"
+        "title": "Cambiar la conexión con el servidor principal",
+        "description": "Elige cómo se conecta este Home Assistant con el de la otra vivienda. Los datos viajan cifrados en los tres casos.",
+        "menu_options": {
+          "cloud": "Nabu Casa (Home Assistant Cloud)",
+          "domain": "Dominio propio",
+          "vpn": "VPN o la misma red"
         }
       },
       "reauth_confirm": {
@@ -88,6 +80,53 @@
         "description": "Copia el código que muestra ahora el servidor principal, en Naturgy Red → Configurar.",
         "data": {
           "code": "Código de enlace"
+        }
+      },
+      "cloud": {
+        "title": "Nabu Casa",
+        "description": "Copia la dirección que aparece en el servidor principal, en **Ajustes → Home Assistant Cloud → Control remoto**, y el código de enlace de Naturgy Red.",
+        "data": {
+          "url": "Dirección del servidor principal",
+          "code": "Código de enlace"
+        },
+        "data_description": {
+          "url": "Por ejemplo, {example}"
+        }
+      },
+      "domain": {
+        "title": "Dominio propio",
+        "description": "Escribe la dirección con la que abres desde fuera el Home Assistant principal, y el código de enlace de Naturgy Red.\n\nSi tu dominio pide otra contraseña antes de llegar a Home Assistant, excluye la ruta /api/naturgy_red/enviar.",
+        "data": {
+          "url": "Dirección del servidor principal",
+          "port": "Puerto",
+          "code": "Código de enlace",
+          "verify_ssl": "Comprobar el certificado"
+        },
+        "data_description": {
+          "url": "Por ejemplo, {example}",
+          "verify_ssl": "Desactívalo solo si tu certificado es propio. Los datos viajan cifrados igualmente",
+          "port": "Déjalo vacío si tu dirección no lleva puerto: se usa el 443 con HTTPS. Escribe otro si tu dominio usa uno distinto, por ejemplo 8443"
+        }
+      },
+      "vpn": {
+        "title": "VPN o la misma red",
+        "description": "Escribe la dirección del Home Assistant principal dentro de la VPN o de tu red, y el código de enlace de Naturgy Red.",
+        "data": {
+          "url": "Dirección del servidor principal",
+          "code": "Código de enlace",
+          "verify_ssl": "Comprobar el certificado"
+        },
+        "data_description": {
+          "url": "Por ejemplo, {example}",
+          "verify_ssl": "Desactívalo solo si tu certificado es propio. Los datos viajan cifrados igualmente"
+        }
+      },
+      "insecure": {
+        "title": "⚠️ Tu dirección no usa HTTPS",
+        "description": "Has puesto {url}.\n\nLas facturas y los datos que envía Naturgy Red van cifrados igualmente con el código de enlace. El riesgo es otro: **tu Home Assistant está abierto a internet sin cifrar**. Cuando entras desde fuera, tu usuario y tu contraseña viajan a la vista.\n\nLo recomendable es activar HTTPS en tu dominio, o usar Nabu Casa o una VPN.",
+        "menu_options": {
+          "domain": "Volver y cambiar la dirección (recomendado)",
+          "insecure_ok": "Continuar sin HTTPS"
         }
       }
     },
@@ -101,7 +140,9 @@
       "ibi_year": "Escribe el año completo, por ejemplo 2027",
       "grant_state": "Indica si la ayuda está solicitada o cobrada",
       "cost_missing": "Falta el coste de la instalación",
-      "aid_too_high": "Las ayudas superan el coste de la instalación"
+      "aid_too_high": "Las ayudas superan el coste de la instalación",
+      "needs_https": "Con esta conexión, la dirección debe empezar por https",
+      "port_mismatch": "La dirección ya lleva otro puerto. Ponlo solo en uno de los dos sitios"
     },
     "abort": {
       "already_configured": "Este enlace ya está configurado",

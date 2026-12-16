@@ -17,16 +17,12 @@
         }
       },
       "receive": {
-        "title": "Receive the data",
-        "description": "Copy what Naturgy Red shows on the main server. The Naturgy password is not needed here.",
-        "data": {
-          "url": "Main server address",
-          "code": "Link code",
-          "verify_ssl": "Verify the certificate"
-        },
-        "data_description": {
-          "url": "For example, {example_cloud} or {example_vpn} over VPN",
-          "verify_ssl": "Turn it off only for a self-signed certificate. The data is encrypted anyway"
+        "title": "How do you reach the main server?",
+        "description": "Choose how this Home Assistant connects to the one in the other home. The data is encrypted in all three cases.",
+        "menu_options": {
+          "cloud": "Nabu Casa (Home Assistant Cloud)",
+          "domain": "Own domain",
+          "vpn": "VPN or the same network"
         }
       },
       "homes": {
@@ -71,16 +67,12 @@
         }
       },
       "reconfigure": {
-        "title": "Change the main server",
-        "description": "Copy what Naturgy Red shows on the main server. The Naturgy password is not needed here.",
-        "data": {
-          "url": "Main server address",
-          "code": "Link code",
-          "verify_ssl": "Verify the certificate"
-        },
-        "data_description": {
-          "url": "For example, {example_cloud} or {example_vpn} over VPN",
-          "verify_ssl": "Turn it off only for a self-signed certificate. The data is encrypted anyway"
+        "title": "Change the connection to the main server",
+        "description": "Choose how this Home Assistant connects to the one in the other home. The data is encrypted in all three cases.",
+        "menu_options": {
+          "cloud": "Nabu Casa (Home Assistant Cloud)",
+          "domain": "Own domain",
+          "vpn": "VPN or the same network"
         }
       },
       "reauth_confirm": {
@@ -88,6 +80,53 @@
         "description": "Copy the code now shown on the main server, in Naturgy Red → Configure.",
         "data": {
           "code": "Link code"
+        }
+      },
+      "cloud": {
+        "title": "Nabu Casa",
+        "description": "Copy the address shown on the main server, in **Settings → Home Assistant Cloud → Remote control**, and the Naturgy Red link code.",
+        "data": {
+          "url": "Main server address",
+          "code": "Link code"
+        },
+        "data_description": {
+          "url": "For example, {example}"
+        }
+      },
+      "domain": {
+        "title": "Own domain",
+        "description": "Enter the address you use to open the main Home Assistant from outside, and the Naturgy Red link code.\n\nIf your domain asks for another password before reaching Home Assistant, exclude the path /api/naturgy_red/enviar.",
+        "data": {
+          "url": "Main server address",
+          "port": "Port",
+          "code": "Link code",
+          "verify_ssl": "Verify the certificate"
+        },
+        "data_description": {
+          "url": "For example, {example}",
+          "verify_ssl": "Turn it off only for a self-signed certificate. The data is encrypted anyway",
+          "port": "Leave it empty if your address has no port: 443 is used with HTTPS. Enter another one if your domain uses it, for example 8443"
+        }
+      },
+      "vpn": {
+        "title": "VPN or the same network",
+        "description": "Enter the address of the main Home Assistant inside the VPN or your network, and the Naturgy Red link code.",
+        "data": {
+          "url": "Main server address",
+          "code": "Link code",
+          "verify_ssl": "Verify the certificate"
+        },
+        "data_description": {
+          "url": "For example, {example}",
+          "verify_ssl": "Turn it off only for a self-signed certificate. The data is encrypted anyway"
+        }
+      },
+      "insecure": {
+        "title": "⚠️ Your address does not use HTTPS",
+        "description": "You entered {url}.\n\nThe invoices and data sent by Naturgy Red are encrypted with the link code anyway. The risk is a different one: **your Home Assistant is open to the internet without encryption**. When you log in from outside, your user name and password travel in plain sight.\n\nWe recommend turning on HTTPS for your domain, or using Nabu Casa or a VPN.",
+        "menu_options": {
+          "domain": "Go back and change the address (recommended)",
+          "insecure_ok": "Continue without HTTPS"
         }
       }
     },
@@ -101,7 +140,9 @@
       "ibi_year": "Enter the full year, for example 2027",
       "grant_state": "Say whether the grant is requested or paid",
       "cost_missing": "The installation cost is missing",
-      "aid_too_high": "The aid is higher than the installation cost"
+      "aid_too_high": "The aid is higher than the installation cost",
+      "needs_https": "With this connection, the address must start with https",
+      "port_mismatch": "The address already has another port. Enter it in only one of the two places"
     },
     "abort": {
       "already_configured": "This link is already set up",

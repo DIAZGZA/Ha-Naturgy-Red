@@ -110,6 +110,7 @@ async def receive(hass, main, homes=("S2",), **names):
     flow = hass.config_entries.flow
     result = await flow.async_init(DOMAIN, context={"source": "user"})
     result = await flow.async_configure(result["flow_id"], {"next_step_id": "receive"})
+    result = await flow.async_configure(result["flow_id"], {"next_step_id": "vpn"})
     result = await flow.async_configure(result["flow_id"], {"url": URL_MAIN, "code": main.code})
     assert result["step_id"] == "homes", result
     result = await flow.async_configure(result["flow_id"], {"homes": list(homes), **names})
@@ -235,6 +236,7 @@ async def test_options_and_errors(hass, main):
     flow = hass.config_entries.flow
     result = await flow.async_init(DOMAIN, context={"source": "user"})
     result = await flow.async_configure(result["flow_id"], {"next_step_id": "receive"})
+    result = await flow.async_configure(result["flow_id"], {"next_step_id": "vpn"})
     for error, expected in (
         (link.LinkError("x"), "cannot_connect"),
         (link.LinkNotReadyError("x"), "not_ready"),
@@ -258,6 +260,73 @@ async def test_options_and_errors(hass, main):
     text = json.dumps(await async_get_config_entry_diagnostics(hass, entry))
     for private in ("principal.example", main.code, "ES-", "TERUEL", "33.4", "50.5", "Huerta"):
         assert private not in text, private
+
+
+@pytest.mark.parametrize(("mode", "typed", "stored"), [
+    ("cloud", {"url": "abc.ui.nabu.casa"}, "https://abc.ui.nabu.casa"),
+    ("domain", {"url": "casa.example/lovelace"}, "https://casa.example"),
+    ("domain", {"url": "casa.example", "port": 8443}, "https://casa.example:8443"),
+    ("domain", {"url": "https://casa.example:8443", "port": 8443}, "https://casa.example:8443"),
+    ("vpn", {"url": "10.0.0.2:8123"}, "http://10.0.0.2:8123"),
+])
+async def test_each_user_chooses_the_connection(hass, main, mode, typed, stored):
+    entry = await receive(hass, main)
+    result = await reconfigure(hass, entry, mode)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {**typed, "code": main.code}
+    )
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert entry.data["url"] == stored
+    assert entry.options["homes"] == ["S2"]
+
+
+async def reconfigure(hass, entry, mode):
+    flow = hass.config_entries.flow
+    result = await flow.async_init(
+        DOMAIN, context={"source": "reconfigure", "entry_id": entry.entry_id}
+    )
+    assert result["menu_options"] == ["cloud", "domain", "vpn"]
+    result = await flow.async_configure(result["flow_id"], {"next_step_id": mode})
+    assert result["step_id"] == mode
+    return result
+
+
+def suggested(result):
+    return {
+        str(k): k.description["suggested_value"]
+        for k in result["data_schema"].schema
+        if k.description and "suggested_value" in k.description
+    }
+
+
+async def test_warns_without_https(hass, main):
+    """Con dominio propio avisa antes de conectar; con Nabu Casa no se admite."""
+    entry = await receive(hass, main)
+    configure = hass.config_entries.flow.async_configure
+    result = await reconfigure(hass, entry, "cloud")
+    result = await configure(result["flow_id"], {"url": "http://abc.ui.nabu.casa", "code": main.code})
+    assert result["errors"] == {"url": "needs_https"}
+
+    result = await reconfigure(hass, entry, "domain")
+    flow_id = result["flow_id"]
+    result = await configure(flow_id, {"url": "http://casa.example:80", "port": 8123, "code": main.code})
+    assert result["errors"] == {"port": "port_mismatch"}
+    main.asked.clear()
+    typed = {"url": "http://casa.example", "port": 8123, "code": main.code}
+    result = await configure(flow_id, typed)
+    assert (result["step_id"], main.asked) == ("insecure", [])
+    assert result["description_placeholders"] == {"url": "http://casa.example:8123"}
+    # Al volver, no hay que escribir todo otra vez.
+    result = await configure(flow_id, {"next_step_id": "domain"})
+    assert suggested(result)["url"] == "http://casa.example"
+    await configure(flow_id, typed)
+    result = await configure(flow_id, {"next_step_id": "insecure_ok"})
+    assert result["reason"] == "reconfigure_successful"
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert entry.data["url"] == "http://casa.example:8123"
+    result = await reconfigure(hass, entry, "domain")
+    assert suggested(result)["port"] == 8123
 
 
 async def test_not_together_with_ha_naturgy(hass, main):
