@@ -670,7 +670,7 @@ class HaNaturgyRedCard extends HTMLElement {
             h("div", { class: "v" }, this._format(cost ? percent : 100, "%", 1)),
             h("div", { class: "meter", role: "img", "aria-label": `${this._format(cost ? percent : 100, "%", 1)} amortizado` }, h("i", { style: `width:${cost ? percent : 100}%` })),
             h("div", { class: "ends" }, h("span", {}, `${this._format(total, "€")} recuperados`), h("span", {}, `de ${this._format(cost, "€")}`)))
-        : h("div", { class: "warn" }, icon("mdi:information-outline"), h("span", {}, "Para ver la amortización, indica el coste de las placas en Dispositivos y servicios → Naturgy Red → Configurar.")),
+        : h("div", { class: "warn" }, icon("mdi:information-outline"), h("span", {}, "Para ver la amortización, indica el coste de las placas en el servidor principal, en Naturgy → Configurar.")),
       h("div", { class: "tiles" },
         this._tile("Ahorro por excedentes", this._format(surplus, "€"), "Con impuestos", "mdi:transmission-tower-export"),
         this._tile("Ahorro por autoconsumo", this._format(own, "€"), own === null ? "Falta elegir el sensor" : `${this._format(kwh, "kWh")} a ${this._format(price, "€/kWh", 3)}`, "mdi:home-lightning-bolt"),

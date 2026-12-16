@@ -32,6 +32,7 @@ from .const import (
     DATABASE,
     DOMAIN,
     FAMILIES,
+    MAIN_SELF,
     MAX_SILENCE,
     NOTICE_AFTER,
     PDF_FOLDER,
@@ -40,6 +41,7 @@ from .const import (
     UPDATE_INTERVAL,
 )
 from .link import LinkClient, LinkCodeError, LinkError
+from .solar import CONF_COST, CONF_SOLAR
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -76,6 +78,12 @@ class NaturgyCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
         self.data = await self._store.async_load()
         if self.data:
             self._apply_names(self.data)
+
+    @property
+    def solar(self) -> dict[str, Any]:
+        """Datos de las placas: los puestos aquí o, si no hay, los del principal."""
+        own = self.config_entry.options.get(CONF_SOLAR) or {}
+        return own if own.get(CONF_COST) else (self.data or {}).get(CONF_SOLAR) or {}
 
     def _apply_names(self, data: dict[str, Any]) -> None:
         """Los nombres de este servidor mandan sobre los del principal."""
@@ -114,7 +122,14 @@ class NaturgyCoordinator(DataUpdateCoordinator[dict[str, Any] | None]):
         data["archivos"] = await self._sync_pdfs(
             data, (previous or {}).get("archivos", {})
         )
-        if data != previous:
+        before = (previous or {}).get(MAIN_SELF)
+        data.pop(MAIN_SELF, None)
+        if MAIN_SELF in answer:
+            # Sin lectura en este momento, vale la última.
+            reading = answer[MAIN_SELF]
+            data[MAIN_SELF] = before if reading is None else reading
+        # La lectura sola no merece escribir en el disco cada hora.
+        if {**data, MAIN_SELF: before} != {**(previous or {}), MAIN_SELF: before}:
             await self._save(data)
         return data
 

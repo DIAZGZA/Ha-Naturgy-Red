@@ -9,6 +9,7 @@ import hashlib
 from http import HTTPStatus
 import json
 import logging
+import math
 from pathlib import Path
 from typing import Any
 
@@ -17,14 +18,17 @@ from aiohttp import web
 from homeassistant.components.http import HomeAssistantView
 from homeassistant.components.http.ban import process_wrong_login
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
+from homeassistant.const import ATTR_UNIT_OF_MEASUREMENT, UnitOfEnergy
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import EnergyConverter
 
 from .const import (
     CONF_ROLE,
     CONF_SOURCE,
     DOMAIN,
     LINK_PATH,
+    MAIN_SELF,
     PDF_FOLDER,
     PROTOCOL,
     ROLE_SEND,
@@ -56,6 +60,20 @@ def account_id(entry: ConfigEntry) -> str:
     return entry.unique_id or entry.entry_id
 
 
+def self_reading(hass: HomeAssistant, entity_id: str) -> float | None:
+    """Lectura actual del sensor de autoconsumo, en kWh."""
+    if not (state := hass.states.get(entity_id)):
+        return None
+    try:
+        value = float(state.state)
+    except ValueError:
+        return None
+    unit = state.attributes.get(ATTR_UNIT_OF_MEASUREMENT)
+    if not math.isfinite(value) or unit not in EnergyConverter.VALID_UNITS:
+        return None
+    return round(EnergyConverter.convert(value, unit, UnitOfEnergy.KILO_WATT_HOUR), 3)
+
+
 def source_data(hass: HomeAssistant, account: str) -> dict[str, Any] | None:
     """Últimos datos leídos por Ha-Naturgy, o None si aún no los tiene."""
     for entry in hass.config_entries.async_entries(SOURCE_DOMAIN):
@@ -63,9 +81,12 @@ def source_data(hass: HomeAssistant, account: str) -> dict[str, Any] | None:
             data = getattr(getattr(entry, "runtime_data", None), "data", None)
             if not data or "archivos" not in data:
                 return None
-            # El sensor de autoconsumo es de este servidor: en el otro no existe.
+            # El sensor de autoconsumo solo existe aquí: se envía su lectura.
             solar = entry.options.get(CONF_SOLAR) or {}
-            return {**data, CONF_SOLAR: {k: v for k, v in solar.items() if k != CONF_SELF}}
+            result = {**data, CONF_SOLAR: {k: v for k, v in solar.items() if k != CONF_SELF}}
+            if solar.get(CONF_SELF):
+                result[MAIN_SELF] = self_reading(hass, solar[CONF_SELF])
+            return result
     return None
 
 
@@ -108,9 +129,11 @@ def _answer(
     payload = {k: data.get(k) for k in FIELDS}
     payload |= {"cuenta": account, "disponibles": sorted(data["archivos"])}
     mark = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+    # La lectura cambia a todas horas: va aparte, para no reenviar todo lo demás.
+    reading = {MAIN_SELF: data[MAIN_SELF]} if MAIN_SELF in data else {}
     if question.get("huella") == mark:
-        return {"igual": True}
-    return {"datos": payload, "huella": mark}
+        return {"igual": True, **reading}
+    return {"datos": payload, "huella": mark, **reading}
 
 
 class SendView(HomeAssistantView):

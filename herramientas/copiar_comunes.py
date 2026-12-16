@@ -28,17 +28,29 @@ CARD = (
         "Añade la integración Naturgy Energía en Dispositivos y servicios.",
         "Añade la integración Naturgy Red en Dispositivos y servicios.",
     ),
-    ("Dispositivos y servicios → Naturgy → Configurar", "Dispositivos y servicios → Naturgy Red → Configurar"),
+    (
+        "indica el coste de las placas en Dispositivos y servicios → Naturgy → Configurar.",
+        "indica el coste de las placas en el servidor principal, en Naturgy → Configurar.",
+    ),
     (
         "Leyendo tus datos de Naturgy. La primera vez tarda un par de minutos.",
         "Recibiendo los datos del servidor principal. La primera vez tarda un par de minutos.",
     ),
 )
 
+# El segundo servidor tiene su propio sensor del coste: solar_sensor.py.
+SENSORS = (
+    ("from .solar import solar_sensors\n", ""),
+    (
+        "        [*(NaturgySensor(coordinator, d) for d in ACCOUNT_SENSORS), *solar_sensors(entry)]\n",
+        "        [NaturgySensor(coordinator, d) for d in ACCOUNT_SENSORS]\n",
+    ),
+)
+CHANGES = {"www/ha-naturgy-card.js": CARD, "sensor.py": SENSORS}
+
 for source, target in FILES.items():
     text = (ORIGIN / source).read_text("utf8")
-    if source.endswith(".js"):
-        for old, new in CARD:
-            assert old in text, old
-            text = text.replace(old, new)
+    for old, new in CHANGES.get(source, ()):
+        assert old in text, old
+        text = text.replace(old, new)
     (TARGET / target).write_text(text, "utf8", newline="\n")

@@ -14,6 +14,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import home_sensor
 from .const import CONF_ROLE, DOMAIN, ROLE_SEND
 from .sender import Sender
+from .solar_sensor import async_setup_solar
 
 PARALLEL_UPDATES = 0
 
@@ -28,6 +29,7 @@ async def async_setup_entry(
         async_add_entities([LastSentSensor(entry)])
     else:
         await home_sensor.async_setup_entry(hass, entry, async_add_entities)
+        async_setup_solar(hass, entry, async_add_entities)
 
 
 class LastSentSensor(SensorEntity):

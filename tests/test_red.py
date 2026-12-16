@@ -78,6 +78,8 @@ class Main:
             (self.root / relative).write_bytes(PDF)
         self.asked = []
         self.down = None
+        self.solar = {"solar_cost": 5000}
+        self.extra = {}
 
     async def ask(self, client, request, **details):
         if self.down:
@@ -85,7 +87,7 @@ class Main:
         if client._code != self.code:
             raise link.LinkCodeError("no")
         self.asked.append(request)
-        data = {**self.data, "solar": {"solar_cost": 5000}}
+        data = {**self.data, "solar": self.solar, **self.extra}
         answer = sender._answer({"pedir": request, **details}, data, "cuenta", self.root)
         return json.loads(json.dumps(answer))
 
@@ -114,8 +116,7 @@ async def receive(hass, main, homes=("S2",), **names):
     result = await flow.async_configure(result["flow_id"], {"url": URL_MAIN, "code": main.code})
     assert result["step_id"] == "homes", result
     result = await flow.async_configure(result["flow_id"], {"homes": list(homes), **names})
-    assert result["step_id"] == "solar"
-    result = await flow.async_configure(result["flow_id"], {"solar_cost": 5000})
+    # Los datos de las placas no se preguntan.
     assert result["type"] == "create_entry"
     await hass.async_block_till_done(wait_background_tasks=True)
     return result["result"]
@@ -255,7 +256,7 @@ async def test_options_and_errors(hass, main):
     form = await options.async_configure(menu["flow_id"], {"next_step_id": "homes"})
     await options.async_configure(form["flow_id"], {"homes": ["S1", "S2"], "name_2": "Huerta"})
     await hass.async_block_till_done(wait_background_tasks=True)
-    assert entry.options["solar"] == {"solar_cost": 5000}
+    assert "solar" not in entry.options
     assert saved(main) == ["huerta/2026/luz/2026-01_F3.pdf", "piso/2026/luz/2026-01_F1.pdf"]
     text = json.dumps(await async_get_config_entry_diagnostics(hass, entry))
     for private in ("principal.example", main.code, "ES-", "TERUEL", "33.4", "50.5", "Huerta"):
@@ -329,6 +330,90 @@ async def test_warns_without_https(hass, main):
     assert suggested(result)["port"] == 8123
 
 
+def solar_state(hass, entry):
+    cost = value(hass, entry, "solar_net_cost")
+    used = cost.attributes["autoconsumo"]
+    return float(cost.state), used and hass.states.get(used).state
+
+
+def has(hass, entry, key):
+    return er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_{key}")
+
+
+async def test_payback_follows_the_main_server(hass, main):
+    """La amortización llega sola, cambia con el principal y desaparece con él."""
+    main.solar = {}
+    entry = await receive(hass, main)
+    assert not has(hass, entry, "solar_net_cost")
+
+    main.solar = {"solar_cost": 8000, "solar_tax": 1500, "solar_start": "2025-07-01"}
+    main.extra = {"autoconsumo": 4120.5}
+    await refresh(hass, entry)
+    assert solar_state(hass, entry) == (6500, "4120.5")
+    assert value(hass, entry, "solar_net_cost").attributes["fecha_inicio"] == "2025-07-01"
+
+    # Una lectura nueva se ve, pero no escribe en el disco.
+    with patch.object(entry.runtime_data, "_save") as save:
+        main.extra = {"autoconsumo": 4130}
+        await refresh(hass, entry)
+        assert solar_state(hass, entry) == (6500, "4130")
+        # Si el sensor del principal no responde, vale la última.
+        main.extra = {"autoconsumo": None}
+        await refresh(hass, entry)
+        assert solar_state(hass, entry) == (6500, "4130")
+    save.assert_not_called()
+
+    main.solar = {**main.solar, "solar_grant": 500, "solar_grant_state": "paid"}
+    await refresh(hass, entry)
+    assert solar_state(hass, entry) == (6000, "4130")
+
+    # Al reiniciar con el principal apagado, siguen ahí.
+    main.down = link.LinkError("sin conexión")
+    await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert solar_state(hass, entry) == (6000, "4130")
+    main.down = None
+
+    # Un principal sin sensor de autoconsumo, y después sin placas.
+    main.extra = {}
+    await refresh(hass, entry)
+    assert solar_state(hass, entry) == (6000, None)
+    assert not has(hass, entry, "autoconsumo")
+    main.solar = {}
+    await refresh(hass, entry)
+    assert not has(hass, entry, "solar_net_cost")
+
+
+async def test_own_payback_data(hass, main):
+    """Se pueden poner datos distintos aquí, y volver a los del principal."""
+    main.extra = {"autoconsumo": 10}
+    entry = await receive(hass, main)
+    options = hass.config_entries.options
+
+    async def choose(step, expected):
+        menu = await options.async_init(entry.entry_id)
+        assert menu["menu_options"] == expected
+        return await options.async_configure(menu["flow_id"], {"next_step_id": step})
+
+    form = await choose("solar", ["homes", "solar"])
+    assert suggested(form)["solar_cost"] == 5000
+    await options.async_configure(form["flow_id"], {"solar_cost": 7000, "solar_grant_state": "none"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    main.solar = {"solar_cost": 9000}
+    await refresh(hass, entry)
+    assert solar_state(hass, entry) == (7000, "10")
+    result = await choose("solar_main", ["homes", "solar", "solar_main"])
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert solar_state(hass, entry) == (9000, "10")
+    assert entry.options["homes"] == ["S2"]
+    # Guardar el formulario vacío no deja el servidor sin datos.
+    form = await choose("solar", ["homes", "solar"])
+    await options.async_configure(form["flow_id"], {"solar_grant_state": "none"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert "solar" not in entry.options
+
+
 async def test_not_together_with_ha_naturgy(hass, main):
     MockConfigEntry(domain="naturgy_energia").add_to_hass(hass)
     flow = hass.config_entries.flow
@@ -383,7 +468,12 @@ async def test_real_conversation(hass, tmp_path, hass_client_no_auth):
         assert answer["datos"]["solar"] == {"solar_cost": 5000}
         assert "12345678Z" not in text and "secreta" not in text
         again = await client().async_ask("datos", huella=answer["huella"])
-        assert set(again) == {"igual", "n"}
+        assert again == {"igual": True, "autoconsumo": None, "n": again["n"]}
+        # La lectura viaja sin reenviar el resto.
+        hass.states.async_set("sensor.x", "4120500", {"unit_of_measurement": "Wh"})
+        again = await client().async_ask("datos", huella=answer["huella"])
+        assert again == {"igual": True, "autoconsumo": 4120.5, "n": again["n"]}
+        assert "sensor.x" not in text
         assert len((await client().async_ask("pdf", id="F3"))["pdf"]) > 10
         assert (await client().async_ask("pdf", id="../secrets.yaml"))["pdf"] is None
         # Lo que viaja no se puede leer sin el código.

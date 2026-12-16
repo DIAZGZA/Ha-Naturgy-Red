@@ -7,8 +7,9 @@ from typing import Any
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_HOMES, CONF_ROLE, CONF_SOURCE, ROLE_SEND
+from .const import CONF_HOMES, CONF_ROLE, CONF_SOURCE, MAIN_SELF, ROLE_SEND
 from .sender import source_data
+from .solar import CONF_COST, CONF_SOLAR
 
 
 async def async_get_config_entry_diagnostics(
@@ -30,6 +31,11 @@ async def async_get_config_entry_diagnostics(
     if not data:
         return result | {"datos": None}
     return result | {
+        "placas": {
+            "propias": bool(role != ROLE_SEND and entry.options.get(CONF_SOLAR)),
+            "del_principal": bool((data.get(CONF_SOLAR) or {}).get(CONF_COST)),
+            "autoconsumo": data.get(MAIN_SELF) is not None,
+        },
         "actualizado": data["updated"],
         "problemas": list(data["problemas"]),
         "viviendas": len(data["viviendas"]),

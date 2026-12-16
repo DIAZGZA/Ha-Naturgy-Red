@@ -42,30 +42,6 @@
         },
         "description": "Your homes, by number:\n\n{homes_list}"
       },
-      "solar": {
-        "title": "Solar panel payback",
-        "description": "Used to work out when the installation pays for itself. Everything is optional: leave it empty if you have no panels.\n\nThe property tax (IBI) discount depends on each town council. Example: in Zaragoza, the 2026 bylaw sets 50% for 5 years.",
-        "data": {
-          "solar_cost": "Installation cost, including VAT",
-          "solar_start": "Start-up date",
-          "solar_self": "Self-consumption sensor",
-          "solar_grant_state": "Public grant for the installation",
-          "solar_grant": "Public grant amount",
-          "solar_tax": "Income tax deduction",
-          "solar_ibi": "Yearly property tax (IBI), before the discount",
-          "solar_ibi_percent": "Property tax discount",
-          "solar_ibi_years": "Years of property tax discount",
-          "solar_ibi_from": "First year with the property tax discount"
-        },
-        "data_description": {
-          "solar_cost": "The total you paid, without subtracting any aid",
-          "solar_self": "Solar kWh used at home since the beginning, not today's",
-          "solar_grant_state": "From the State or your region. It only counts once it has been paid",
-          "solar_tax": "Total refunded by the tax office for the panels, adding up all years",
-          "solar_ibi_years": "The years you were granted. Applying late can mean fewer",
-          "solar_ibi_from": "For example, 2027"
-        }
-      },
       "reconfigure": {
         "title": "Change the connection to the main server",
         "description": "Choose how this Home Assistant connects to the one in the other home. The data is encrypted in all three cases.",
@@ -136,11 +112,6 @@
       "cannot_connect": "Cannot connect to the main server",
       "not_ready": "The server answers but is not sending data yet. Check that Naturgy Red is in Send mode and that Ha-Naturgy has read the invoices",
       "version": "Update Naturgy Red on both servers",
-      "ibi_incomplete": "The property tax needs all four values: amount, percentage, years and first year",
-      "ibi_year": "Enter the full year, for example 2027",
-      "grant_state": "Say whether the grant is requested or paid",
-      "cost_missing": "The installation cost is missing",
-      "aid_too_high": "The aid is higher than the installation cost",
       "needs_https": "With this connection, the address must start with https",
       "port_mismatch": "The address already has another port. Enter it in only one of the two places"
     },
@@ -160,7 +131,8 @@
         "title": "Naturgy Red",
         "menu_options": {
           "homes": "Homes and names",
-          "solar": "Solar panel payback"
+          "solar": "Payback: enter separate data",
+          "solar_main": "Payback: use the main server's data"
         }
       },
       "homes": {
@@ -181,8 +153,8 @@
         "description": "Your homes, by number:\n\n{homes_list}"
       },
       "solar": {
-        "title": "Solar panel payback",
-        "description": "Used to work out when the installation pays for itself. Everything is optional: leave it empty if you have no panels.\n\nThe property tax (IBI) discount depends on each town council. Example: in Zaragoza, the 2026 bylaw sets 50% for 5 years.",
+        "title": "Payback with separate data",
+        "description": "There is no need to fill this in: the main server's data is used and kept up to date.\n\nWhat you save here replaces it on this server only. To go back to the main server's data, clear the cost and the other fields.",
         "data": {
           "solar_cost": "Installation cost, including VAT",
           "solar_start": "Start-up date",
@@ -197,7 +169,7 @@
         },
         "data_description": {
           "solar_cost": "The total you paid, without subtracting any aid",
-          "solar_self": "Solar kWh used at home since the beginning, not today's",
+          "solar_self": "Solar kWh used at home since the beginning, not today's. If empty, the main server's reading is used",
           "solar_grant_state": "From the State or your region. It only counts once it has been paid",
           "solar_tax": "Total refunded by the tax office for the panels, adding up all years",
           "solar_ibi_years": "The years you were granted. Applying late can mean fewer",
@@ -301,6 +273,9 @@
       },
       "last_sent": {
         "name": "Last contact from the other server"
+      },
+      "main_self": {
+        "name": "Self-consumption from the main server"
       }
     }
   },

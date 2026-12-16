@@ -1,5 +1,14 @@
 # Historial de cambios
 
+## 0.3.0 · 16/12/2026
+
+- **Nuevo:** el segundo servidor recibe del principal todos los datos de amortización y se mantienen al día. Ya no se preguntan al configurarlo.
+- **Nuevo:** también llega la lectura del sensor de autoconsumo, aunque ese sensor solo exista en el principal.
+- **Nuevo:** en **Configurar** puedes poner datos propios en el segundo, o volver a los del principal.
+- **Documentación:** botones para abrir los dos repositorios en HACS.
+
+Actualiza los dos servidores. Si ya tenías configurado el segundo, elige **Configurar → Amortización: usar los datos del servidor principal**.
+
 ## 0.2.2 · 16/12/2026
 
 - **Nuevo:** licencia MIT.

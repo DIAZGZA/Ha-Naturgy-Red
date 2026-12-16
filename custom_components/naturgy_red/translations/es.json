@@ -42,30 +42,6 @@
         },
         "description": "Tus viviendas, por número:\n\n{homes_list}"
       },
-      "solar": {
-        "title": "Amortización de las placas",
-        "description": "Para calcular cuándo se paga la instalación. Todo es opcional: si no tienes placas, déjalo vacío.\n\nLa bonificación del IBI depende de cada ayuntamiento. Ejemplo: en Zaragoza, la ordenanza de 2026 fija un 50 % durante 5 años.",
-        "data": {
-          "solar_cost": "Coste de la instalación, con IVA",
-          "solar_start": "Fecha de puesta en marcha",
-          "solar_self": "Sensor de autoconsumo",
-          "solar_grant_state": "Ayuda pública a la instalación",
-          "solar_grant": "Importe de la ayuda pública",
-          "solar_tax": "Deducción en la declaración de la renta",
-          "solar_ibi": "Cuota anual del IBI, sin la bonificación",
-          "solar_ibi_percent": "Bonificación del IBI",
-          "solar_ibi_years": "Años de bonificación del IBI",
-          "solar_ibi_from": "Primer año con el IBI bonificado"
-        },
-        "data_description": {
-          "solar_cost": "Lo que pagaste en total, sin restar ninguna ayuda",
-          "solar_self": "kWh solares consumidos en casa desde el principio, no los de hoy",
-          "solar_grant_state": "Del Estado o de tu comunidad. Solo se descuenta cuando está cobrada",
-          "solar_tax": "Total que te devuelve Hacienda por las placas, sumando todos los años",
-          "solar_ibi_years": "Los que te han concedido. Si la pides tarde pueden ser menos",
-          "solar_ibi_from": "Por ejemplo, 2027"
-        }
-      },
       "reconfigure": {
         "title": "Cambiar la conexión con el servidor principal",
         "description": "Elige cómo se conecta este Home Assistant con el de la otra vivienda. Los datos viajan cifrados en los tres casos.",
@@ -136,11 +112,6 @@
       "cannot_connect": "No hay conexión con el servidor principal",
       "not_ready": "El servidor responde, pero todavía no envía datos. Comprueba que Naturgy Red está en modo Enviar y que Ha-Naturgy ya ha leído las facturas",
       "version": "Actualiza Naturgy Red en los dos servidores",
-      "ibi_incomplete": "Para el IBI hacen falta los cuatro datos: cuota, porcentaje, años y primer año",
-      "ibi_year": "Escribe el año completo, por ejemplo 2027",
-      "grant_state": "Indica si la ayuda está solicitada o cobrada",
-      "cost_missing": "Falta el coste de la instalación",
-      "aid_too_high": "Las ayudas superan el coste de la instalación",
       "needs_https": "Con esta conexión, la dirección debe empezar por https",
       "port_mismatch": "La dirección ya lleva otro puerto. Ponlo solo en uno de los dos sitios"
     },
@@ -160,7 +131,8 @@
         "title": "Naturgy Red",
         "menu_options": {
           "homes": "Viviendas y nombres",
-          "solar": "Amortización de las placas"
+          "solar": "Amortización: poner datos propios",
+          "solar_main": "Amortización: usar los datos del servidor principal"
         }
       },
       "homes": {
@@ -181,8 +153,8 @@
         "description": "Tus viviendas, por número:\n\n{homes_list}"
       },
       "solar": {
-        "title": "Amortización de las placas",
-        "description": "Para calcular cuándo se paga la instalación. Todo es opcional: si no tienes placas, déjalo vacío.\n\nLa bonificación del IBI depende de cada ayuntamiento. Ejemplo: en Zaragoza, la ordenanza de 2026 fija un 50 % durante 5 años.",
+        "title": "Amortización con datos propios",
+        "description": "No hace falta rellenarlo: se usan los datos del servidor principal y se actualizan solos.\n\nLo que guardes aquí los sustituye solo en este servidor. Para volver a los del principal, borra el coste y los demás datos.",
         "data": {
           "solar_cost": "Coste de la instalación, con IVA",
           "solar_start": "Fecha de puesta en marcha",
@@ -197,7 +169,7 @@
         },
         "data_description": {
           "solar_cost": "Lo que pagaste en total, sin restar ninguna ayuda",
-          "solar_self": "kWh solares consumidos en casa desde el principio, no los de hoy",
+          "solar_self": "kWh solares consumidos en casa desde el principio, no los de hoy. Vacío, se usa la lectura del servidor principal",
           "solar_grant_state": "Del Estado o de tu comunidad. Solo se descuenta cuando está cobrada",
           "solar_tax": "Total que te devuelve Hacienda por las placas, sumando todos los años",
           "solar_ibi_years": "Los que te han concedido. Si la pides tarde pueden ser menos",
@@ -301,6 +273,9 @@
       },
       "last_sent": {
         "name": "Último contacto del otro servidor"
+      },
+      "main_self": {
+        "name": "Autoconsumo del servidor principal"
       }
     }
   },

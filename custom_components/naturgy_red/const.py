@@ -25,6 +25,9 @@ LINK_PATH = f"/api/{DOMAIN}/enviar"
 # Cambia si los dos servidores dejan de entenderse entre sí.
 PROTOCOL = 1
 
+# Lectura en kWh del sensor de autoconsumo del principal.
+MAIN_SELF = "autoconsumo"
+
 PDF_FOLDER = "naturgy_facturas"
 DATABASE = "naturgy_energia.db"
 

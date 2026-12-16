@@ -17,8 +17,8 @@ El botón ⟳ del segundo servidor pregunta al **principal**, no a Naturgy. Para
 
 ## 📡 Qué se envía
 
-- **Sí:** viviendas con su dirección y CUPS, facturas, consumo, monedero, movimientos, datos de las placas y los PDF guardados en el principal.
-- **No:** la contraseña, el DNI con el que entras ni el sensor de autoconsumo. Ese sensor se elige en cada servidor. El PDF de una factura sí puede llevar el DNI impreso.
+- **Sí:** viviendas con su dirección y CUPS, facturas, consumo, monedero, movimientos, datos de las placas, la lectura del sensor de autoconsumo y los PDF guardados en el principal.
+- **No:** la contraseña ni el DNI con el que entras. El PDF de una factura sí puede llevar el DNI impreso.
 
 Cada servidor puede poner sus propios nombres a las viviendas. Se usan en el panel y en las carpetas.
 
@@ -27,9 +27,20 @@ Cada servidor puede poner sus propios nombres a las viviendas. Se usan en el pan
 | Servidor | Qué puedes hacer |
 |---|---|
 | **Principal** | Ver el código de enlace o crear uno nuevo |
-| **Segundo** | Elegir viviendas y nombres, y poner los datos de amortización |
+| **Segundo** | Elegir viviendas y nombres, y poner datos de amortización propios si quieres que sean distintos |
 
 Para cambiar el tipo de conexión o la dirección del principal, en el segundo: **Naturgy Red → ⋮ → Reconfigurar**.
+
+## 📈 Amortización
+
+Se rellena **una sola vez, en el principal**: **Ha-Naturgy → Configurar → Amortización de las placas**. El segundo recibe el coste, la fecha, las ayudas, la deducción, el IBI y la lectura del sensor de autoconsumo.
+
+- Los cambios llegan en la siguiente consulta, en una hora como mucho, o al pulsar ⟳ en el segundo.
+- La lectura aparece en el segundo como «Autoconsumo del servidor principal».
+- Para usar otros datos en el segundo: **Naturgy Red → Configurar → Amortización: poner datos propios**. Para volver, elige **usar los datos del servidor principal**.
+- Para recibir el autoconsumo, los dos servidores necesitan la versión 0.3.0 o posterior.
+
+Si configuraste el segundo con una versión anterior, sigue usando los datos que pusiste entonces. Elige **usar los datos del servidor principal** para que se actualicen solos.
 
 ## 🌐 Tipos de conexión
 
@@ -71,6 +82,7 @@ Créalo solo en el **principal**, con el plano de Ha-Naturgy.
 | **No hay conexión con el servidor principal** | Abre esa dirección desde la otra casa. Si no carga, falla la VPN, Nabu Casa o el dominio. Usa `https://` si tu dirección lo lleva |
 | **El servidor responde, pero todavía no envía datos** | En el principal, añade Naturgy Red en modo **Enviar** y espera a que Ha-Naturgy tenga datos |
 | **El código de enlace no es correcto** | Cópialo entero en **Naturgy Red → Configurar** del principal |
+| **En el segundo no sale la amortización** | Rellénala en el principal y pulsa ⟳ en el segundo. Si pone «Falta elegir el sensor», elige el de autoconsumo en el principal y actualiza Naturgy Red en los dos |
 | **Faltan los PDF en el segundo** | Marca esa vivienda en **Ha-Naturgy → Configurar → Viviendas** del principal. Llegan cuando el principal los descargue |
 | **Tu dominio pide otra contraseña antes de Home Assistant** | Un acceso de ese tipo bloquea el enlace. Excluye la ruta `/api/naturgy_red/enviar` o usa la VPN |
 | **El principal ha bloqueado la dirección del segundo** | Pasa con muchos intentos fallidos si usas `ip_ban_enabled`. Bórrala de `ip_bans.yaml` y reinicia |

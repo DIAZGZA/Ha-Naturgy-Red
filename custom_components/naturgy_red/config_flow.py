@@ -64,7 +64,7 @@ from .link import (
 )
 from .secret import async_decrypt, async_encrypt
 from .sender import account_id, source_data
-from .solar import CONF_SOLAR, solar_errors, solar_schema
+from .solar import CONF_COST, CONF_SOLAR, solar_errors, solar_schema
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -165,7 +165,6 @@ class NaturgyRedConfigFlow(ConfigFlow, domain=DOMAIN):
         self._code = ""
         self._data: dict[str, Any] = {}
         self._received: dict[str, Any] = {}
-        self._options: dict[str, Any] = {}
         # Lo escrito con una dirección sin HTTPS, mientras se muestra la advertencia.
         self._insecure: dict[str, Any] | None = None
         self._insecure_url = ""
@@ -335,28 +334,16 @@ class NaturgyRedConfigFlow(ConfigFlow, domain=DOMAIN):
         """Qué viviendas guardan sus facturas en este servidor."""
         supplies = self._received["viviendas"]
         if user_input is not None:
-            self._options = homes_options(supplies, user_input)
-            return await self.async_step_solar()
+            # Los datos de las placas llegan del principal: no se preguntan.
+            return self.async_create_entry(
+                title="Recibir de otro Home Assistant",
+                data=self._data,
+                options=homes_options(supplies, user_input),
+            )
         return self.async_show_form(
             step_id="homes",
             data_schema=homes_schema(supplies),
             description_placeholders=homes_list(supplies),
-        )
-
-    async def async_step_solar(
-        self, user_input: dict[str, Any] | None = None
-    ) -> ConfigFlowResult:
-        """Coste y ayudas de las placas, empezando por lo puesto en el principal."""
-        errors = solar_errors(user_input or {})
-        if user_input is not None and not errors:
-            return self.async_create_entry(
-                title="Recibir de otro Home Assistant",
-                data=self._data,
-                options={**self._options, CONF_SOLAR: user_input},
-            )
-        saved = self._received.get(CONF_SOLAR) or {} if user_input is None else user_input
-        return self.async_show_form(
-            step_id="solar", data_schema=solar_schema(saved), errors=errors
         )
 
     async def _async_relink(self, entry: ConfigEntry) -> ConfigFlowResult:
@@ -409,17 +396,35 @@ class NaturgyRedOptionsFlow(OptionsFlowWithReload):
         """Elige la pantalla según el modo."""
         if self.config_entry.data[CONF_ROLE] == ROLE_SEND:
             return await self.async_step_code()
-        return self.async_show_menu(step_id="init", menu_options=["homes", "solar"])
+        menu = ["homes", "solar"]
+        if self.config_entry.options.get(CONF_SOLAR):
+            menu.append("solar_main")
+        return self.async_show_menu(step_id="init", menu_options=menu)
+
+    async def async_step_solar_main(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Olvida los datos propios y vuelve a usar los del principal."""
+        return self._async_save_solar({})
+
+    @callback
+    def _async_save_solar(self, solar: dict[str, Any]) -> ConfigFlowResult:
+        options = {k: v for k, v in self.config_entry.options.items() if k != CONF_SOLAR}
+        # Sin coste no hay datos propios: mandan los del principal.
+        own = {CONF_SOLAR: solar} if solar.get(CONF_COST) else {}
+        return self.async_create_entry(data={**options, **own})
 
     async def async_step_solar(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
-        """Coste y ayudas de las placas."""
-        options = self.config_entry.options
+        """Coste y ayudas propios, distintos de los del principal."""
         errors = solar_errors(user_input or {})
         if user_input is not None and not errors:
-            return self.async_create_entry(data={**options, CONF_SOLAR: user_input})
-        saved = options.get(CONF_SOLAR, {}) if user_input is None else user_input
+            return self._async_save_solar(user_input)
+        saved = user_input
+        if saved is None:
+            coordinator = getattr(self.config_entry, "runtime_data", None)
+            saved = coordinator.solar if coordinator else {}
         return self.async_show_form(
             step_id="solar", data_schema=solar_schema(saved), errors=errors
         )
