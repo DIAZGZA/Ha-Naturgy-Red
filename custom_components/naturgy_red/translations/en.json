@@ -1,0 +1,304 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Naturgy Red",
+        "description": "Only one Home Assistant connects to Naturgy and shares the data with the others.",
+        "menu_options": {
+          "send": "Send: this server has Ha-Naturgy",
+          "receive": "Receive: the data comes from another server"
+        }
+      },
+      "send": {
+        "title": "Send the data",
+        "description": "On the other Home Assistant, add Naturgy Red, choose **Receive** and copy this:\n\n**Link code**\n\n`{code}`\n\n**Address of this server**\n\n`{url}`\n\nIf it shows “–”, external access is not set up. Use your VPN or Nabu Casa address.\n\nInvoices in PDF will be sent for: **{homes}**. If the other home is missing, select it in Ha-Naturgy → Configure.\n\nThe code gives access to all your Naturgy data: do not share it.",
+        "data": {
+          "source": "Account to send"
+        }
+      },
+      "receive": {
+        "title": "Receive the data",
+        "description": "Copy what Naturgy Red shows on the main server. The Naturgy password is not needed here.",
+        "data": {
+          "url": "Main server address",
+          "code": "Link code",
+          "verify_ssl": "Verify the certificate"
+        },
+        "data_description": {
+          "url": "For example, {example_cloud} or {example_vpn} over VPN",
+          "verify_ssl": "Turn it off only for a self-signed certificate. The data is encrypted anyway"
+        }
+      },
+      "homes": {
+        "title": "Homes on this server",
+        "data": {
+          "homes": "Save invoices for",
+          "name_1": "Name of home 1",
+          "name_2": "Name of home 2",
+          "name_3": "Name of home 3",
+          "name_4": "Name of home 4",
+          "name_5": "Name of home 5",
+          "name_6": "Name of home 6"
+        },
+        "data_description": {
+          "homes": "Applied on the next reading. Invoices that are already saved are not deleted",
+          "name_1": "Short name, such as the town. It is used on the dashboard and in the invoices folder"
+        },
+        "description": "Your homes, by number:\n\n{homes_list}"
+      },
+      "solar": {
+        "title": "Solar panel payback",
+        "description": "Used to work out when the installation pays for itself. Everything is optional: leave it empty if you have no panels.\n\nThe property tax (IBI) discount depends on each town council. Example: in Zaragoza, the 2026 bylaw sets 50% for 5 years.",
+        "data": {
+          "solar_cost": "Installation cost, including VAT",
+          "solar_start": "Start-up date",
+          "solar_self": "Self-consumption sensor",
+          "solar_grant_state": "Public grant for the installation",
+          "solar_grant": "Public grant amount",
+          "solar_tax": "Income tax deduction",
+          "solar_ibi": "Yearly property tax (IBI), before the discount",
+          "solar_ibi_percent": "Property tax discount",
+          "solar_ibi_years": "Years of property tax discount",
+          "solar_ibi_from": "First year with the property tax discount"
+        },
+        "data_description": {
+          "solar_cost": "The total you paid, without subtracting any aid",
+          "solar_self": "Solar kWh used at home since the beginning, not today's",
+          "solar_grant_state": "From the State or your region. It only counts once it has been paid",
+          "solar_tax": "Total refunded by the tax office for the panels, adding up all years",
+          "solar_ibi_years": "The years you were granted. Applying late can mean fewer",
+          "solar_ibi_from": "For example, 2027"
+        }
+      },
+      "reconfigure": {
+        "title": "Change the main server",
+        "description": "Copy what Naturgy Red shows on the main server. The Naturgy password is not needed here.",
+        "data": {
+          "url": "Main server address",
+          "code": "Link code",
+          "verify_ssl": "Verify the certificate"
+        },
+        "data_description": {
+          "url": "For example, {example_cloud} or {example_vpn} over VPN",
+          "verify_ssl": "Turn it off only for a self-signed certificate. The data is encrypted anyway"
+        }
+      },
+      "reauth_confirm": {
+        "title": "The link code has changed",
+        "description": "Copy the code now shown on the main server, in Naturgy Red → Configure.",
+        "data": {
+          "code": "Link code"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "The address is not valid",
+      "invalid_code": "The link code is not correct",
+      "cannot_connect": "Cannot connect to the main server",
+      "not_ready": "The server answers but is not sending data yet. Check that Naturgy Red is in Send mode and that Ha-Naturgy has read the invoices",
+      "version": "Update Naturgy Red on both servers",
+      "ibi_incomplete": "The property tax needs all four values: amount, percentage, years and first year",
+      "ibi_year": "Enter the full year, for example 2027",
+      "grant_state": "Say whether the grant is requested or paid",
+      "cost_missing": "The installation cost is missing",
+      "aid_too_high": "The aid is higher than the installation cost"
+    },
+    "abort": {
+      "already_configured": "This link is already set up",
+      "no_source": "To send, first install and set up Ha-Naturgy on this server",
+      "has_source": "Ha-Naturgy is already on this server and connects to Naturgy by itself. Remove it first: the invoices and the history are kept",
+      "other_account": "That server sends data from another Naturgy account",
+      "use_options": "On the main server, use Configure",
+      "reauth_successful": "Code updated",
+      "reconfigure_successful": "Main server updated"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Naturgy Red",
+        "menu_options": {
+          "homes": "Homes and names",
+          "solar": "Solar panel payback"
+        }
+      },
+      "homes": {
+        "title": "Homes on this server",
+        "data": {
+          "homes": "Save invoices for",
+          "name_1": "Name of home 1",
+          "name_2": "Name of home 2",
+          "name_3": "Name of home 3",
+          "name_4": "Name of home 4",
+          "name_5": "Name of home 5",
+          "name_6": "Name of home 6"
+        },
+        "data_description": {
+          "homes": "Applied on the next reading. Invoices that are already saved are not deleted",
+          "name_1": "Short name, such as the town. It is used on the dashboard and in the invoices folder"
+        },
+        "description": "Your homes, by number:\n\n{homes_list}"
+      },
+      "solar": {
+        "title": "Solar panel payback",
+        "description": "Used to work out when the installation pays for itself. Everything is optional: leave it empty if you have no panels.\n\nThe property tax (IBI) discount depends on each town council. Example: in Zaragoza, the 2026 bylaw sets 50% for 5 years.",
+        "data": {
+          "solar_cost": "Installation cost, including VAT",
+          "solar_start": "Start-up date",
+          "solar_self": "Self-consumption sensor",
+          "solar_grant_state": "Public grant for the installation",
+          "solar_grant": "Public grant amount",
+          "solar_tax": "Income tax deduction",
+          "solar_ibi": "Yearly property tax (IBI), before the discount",
+          "solar_ibi_percent": "Property tax discount",
+          "solar_ibi_years": "Years of property tax discount",
+          "solar_ibi_from": "First year with the property tax discount"
+        },
+        "data_description": {
+          "solar_cost": "The total you paid, without subtracting any aid",
+          "solar_self": "Solar kWh used at home since the beginning, not today's",
+          "solar_grant_state": "From the State or your region. It only counts once it has been paid",
+          "solar_tax": "Total refunded by the tax office for the panels, adding up all years",
+          "solar_ibi_years": "The years you were granted. Applying late can mean fewer",
+          "solar_ibi_from": "For example, 2027"
+        }
+      },
+      "code": {
+        "title": "Link code",
+        "description": "**Code**\n\n`{code}`\n\n**Address of this server**\n\n`{url}`\n\nInvoices in PDF are sent for: **{homes}**",
+        "data": {
+          "new_code": "Create a new code"
+        },
+        "data_description": {
+          "new_code": "The current one stops working and the new one must be entered on the other server"
+        }
+      }
+    },
+    "error": {
+      "ibi_incomplete": "The property tax needs all four values: amount, percentage, years and first year",
+      "ibi_year": "Enter the full year, for example 2027",
+      "grant_state": "Say whether the grant is requested or paid",
+      "cost_missing": "The installation cost is missing",
+      "aid_too_high": "The aid is higher than the installation cost"
+    },
+    "abort": {
+      "no_data": "The data has not arrived yet. Try again in a few minutes"
+    }
+  },
+  "entity": {
+    "button": {
+      "refresh": {
+        "name": "Request the data now"
+      }
+    },
+    "sensor": {
+      "last_invoice_luz": {
+        "name": "Last electricity invoice"
+      },
+      "last_invoice_gas": {
+        "name": "Last gas invoice"
+      },
+      "year_invoiced_luz": {
+        "name": "Electricity invoiced this year"
+      },
+      "year_invoiced_gas": {
+        "name": "Gas invoiced this year"
+      },
+      "last_consumption_luz": {
+        "name": "Last month electricity consumption"
+      },
+      "last_consumption_gas": {
+        "name": "Last month gas consumption"
+      },
+      "excedentes_kwh_year": {
+        "name": "Surplus exported this year"
+      },
+      "valoracion_year": {
+        "name": "Surplus value this year"
+      },
+      "compensacion_year": {
+        "name": "Surplus compensated this year"
+      },
+      "carga_bateria_year": {
+        "name": "Added to the wallet this year"
+      },
+      "wallet_used_year": {
+        "name": "Wallet discount this year"
+      },
+      "wallet_used_total": {
+        "name": "Wallet discount"
+      },
+      "wallet_balance": {
+        "name": "Wallet balance"
+      },
+      "wallet_added_total": {
+        "name": "Total added to the wallet"
+      },
+      "wallet_discounted_total": {
+        "name": "Total discounted from the wallet"
+      },
+      "wallet_expired_total": {
+        "name": "Total expired from the wallet"
+      },
+      "last_update": {
+        "name": "Last reading"
+      },
+      "ahorro_excedentes_year": {
+        "name": "Surplus savings with taxes this year"
+      },
+      "servicios_iva_year": {
+        "name": "Boiler maintenance with VAT this year"
+      },
+      "contract_end_luz": {
+        "name": "Electricity contract end"
+      },
+      "contract_end_gas": {
+        "name": "Gas contract end"
+      },
+      "solar_net_cost": {
+        "name": "Solar panel cost after aid"
+      },
+      "last_sent": {
+        "name": "Last contact from the other server"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_code": {
+      "message": "The main server does not accept the link code"
+    },
+    "lost_code": {
+      "message": "The link code cannot be decrypted. Remove Naturgy Red and set it up again"
+    },
+    "update_failed": {
+      "message": "The data was not received: {error}"
+    }
+  },
+  "issues": {
+    "backup_off": {
+      "title": "Your Naturgy invoices have no backup",
+      "description": "Automatic Home Assistant backups are off. If the disk fails, you would lose the invoices and the history that Naturgy no longer shows.\n\nTurn them on in **Settings → System → Backups** and keep one outside this server."
+    },
+    "backup_not_encrypted": {
+      "title": "The backup with your Naturgy data is not encrypted",
+      "description": "The backup includes your invoices, your DNI and the key that decrypts the Naturgy password. Anyone who gets the file could read everything.\n\nTurn on encryption in **Settings → System → Backups** and keep the encryption key outside this server: you cannot restore without it."
+    },
+    "backup_only_local": {
+      "title": "The backup is only on this server",
+      "description": "If the disk fails, the Naturgy invoices and their backup are lost together.\n\nAdd another location in **Settings → System → Backups**, such as a network drive or the cloud."
+    },
+    "no_contact": {
+      "title": "No data is arriving from the main server",
+      "description": "There has been no contact with the other Home Assistant for more than a day.\n\nCheck that it is on and that its address has not changed. It keeps trying, and the last data is kept for 7 days."
+    }
+  },
+  "selector": {
+    "solar_grant_state": {
+      "options": {
+        "none": "Not requested",
+        "asked": "Requested, not paid yet",
+        "paid": "Paid"
+      }
+    }
+  }
+}

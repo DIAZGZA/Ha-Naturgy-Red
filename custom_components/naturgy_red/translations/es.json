@@ -1,0 +1,304 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Naturgy Red",
+        "description": "Un solo Home Assistant se conecta a Naturgy y comparte los datos con los demás.",
+        "menu_options": {
+          "send": "Enviar: este servidor tiene Ha-Naturgy",
+          "receive": "Recibir: los datos vienen de otro servidor"
+        }
+      },
+      "send": {
+        "title": "Enviar los datos",
+        "description": "En el otro Home Assistant, añade Naturgy Red, elige **Recibir** y copia estos datos:\n\n**Código de enlace**\n\n`{code}`\n\n**Dirección de este servidor**\n\n`{url}`\n\nSi aparece «–», no tienes acceso desde fuera configurado. Usa la dirección de tu VPN o de Nabu Casa.\n\nSe enviarán las facturas en PDF de: **{homes}**. Si falta la otra vivienda, márcala en Ha-Naturgy → Configurar.\n\nEl código da acceso a todos tus datos de Naturgy: no lo compartas.",
+        "data": {
+          "source": "Cuenta que se envía"
+        }
+      },
+      "receive": {
+        "title": "Recibir los datos",
+        "description": "Copia los datos que muestra Naturgy Red en el servidor principal. Aquí no hace falta la contraseña de Naturgy.",
+        "data": {
+          "url": "Dirección del servidor principal",
+          "code": "Código de enlace",
+          "verify_ssl": "Comprobar el certificado"
+        },
+        "data_description": {
+          "url": "Por ejemplo, {example_cloud} o {example_vpn} por VPN",
+          "verify_ssl": "Desactívalo solo si tu certificado es propio. Los datos viajan cifrados igualmente"
+        }
+      },
+      "homes": {
+        "title": "Viviendas de este servidor",
+        "data": {
+          "homes": "Guardar las facturas de",
+          "name_1": "Nombre de la vivienda 1",
+          "name_2": "Nombre de la vivienda 2",
+          "name_3": "Nombre de la vivienda 3",
+          "name_4": "Nombre de la vivienda 4",
+          "name_5": "Nombre de la vivienda 5",
+          "name_6": "Nombre de la vivienda 6"
+        },
+        "data_description": {
+          "homes": "Se aplica en la siguiente lectura. Las facturas ya guardadas no se borran",
+          "name_1": "Nombre corto, como el del barrio. Se usa en el panel y en la carpeta de las facturas"
+        },
+        "description": "Tus viviendas, por número:\n\n{homes_list}"
+      },
+      "solar": {
+        "title": "Amortización de las placas",
+        "description": "Para calcular cuándo se paga la instalación. Todo es opcional: si no tienes placas, déjalo vacío.\n\nLa bonificación del IBI depende de cada ayuntamiento. Ejemplo: en Zaragoza, la ordenanza de 2026 fija un 50 % durante 5 años.",
+        "data": {
+          "solar_cost": "Coste de la instalación, con IVA",
+          "solar_start": "Fecha de puesta en marcha",
+          "solar_self": "Sensor de autoconsumo",
+          "solar_grant_state": "Ayuda pública a la instalación",
+          "solar_grant": "Importe de la ayuda pública",
+          "solar_tax": "Deducción en la declaración de la renta",
+          "solar_ibi": "Cuota anual del IBI, sin la bonificación",
+          "solar_ibi_percent": "Bonificación del IBI",
+          "solar_ibi_years": "Años de bonificación del IBI",
+          "solar_ibi_from": "Primer año con el IBI bonificado"
+        },
+        "data_description": {
+          "solar_cost": "Lo que pagaste en total, sin restar ninguna ayuda",
+          "solar_self": "kWh solares consumidos en casa desde el principio, no los de hoy",
+          "solar_grant_state": "Del Estado o de tu comunidad. Solo se descuenta cuando está cobrada",
+          "solar_tax": "Total que te devuelve Hacienda por las placas, sumando todos los años",
+          "solar_ibi_years": "Los que te han concedido. Si la pides tarde pueden ser menos",
+          "solar_ibi_from": "Por ejemplo, 2027"
+        }
+      },
+      "reconfigure": {
+        "title": "Cambiar el servidor principal",
+        "description": "Copia los datos que muestra Naturgy Red en el servidor principal. Aquí no hace falta la contraseña de Naturgy.",
+        "data": {
+          "url": "Dirección del servidor principal",
+          "code": "Código de enlace",
+          "verify_ssl": "Comprobar el certificado"
+        },
+        "data_description": {
+          "url": "Por ejemplo, {example_cloud} o {example_vpn} por VPN",
+          "verify_ssl": "Desactívalo solo si tu certificado es propio. Los datos viajan cifrados igualmente"
+        }
+      },
+      "reauth_confirm": {
+        "title": "El código de enlace ha cambiado",
+        "description": "Copia el código que muestra ahora el servidor principal, en Naturgy Red → Configurar.",
+        "data": {
+          "code": "Código de enlace"
+        }
+      }
+    },
+    "error": {
+      "invalid_url": "La dirección no es válida",
+      "invalid_code": "El código de enlace no es correcto",
+      "cannot_connect": "No hay conexión con el servidor principal",
+      "not_ready": "El servidor responde, pero todavía no envía datos. Comprueba que Naturgy Red está en modo Enviar y que Ha-Naturgy ya ha leído las facturas",
+      "version": "Actualiza Naturgy Red en los dos servidores",
+      "ibi_incomplete": "Para el IBI hacen falta los cuatro datos: cuota, porcentaje, años y primer año",
+      "ibi_year": "Escribe el año completo, por ejemplo 2027",
+      "grant_state": "Indica si la ayuda está solicitada o cobrada",
+      "cost_missing": "Falta el coste de la instalación",
+      "aid_too_high": "Las ayudas superan el coste de la instalación"
+    },
+    "abort": {
+      "already_configured": "Este enlace ya está configurado",
+      "no_source": "Para enviar, primero instala y configura Ha-Naturgy en este servidor",
+      "has_source": "En este servidor ya está Ha-Naturgy, que se conecta a Naturgy por su cuenta. Elimínala antes: las facturas y el histórico se conservan",
+      "other_account": "Ese servidor envía los datos de otra cuenta de Naturgy",
+      "use_options": "En el servidor principal, usa Configurar",
+      "reauth_successful": "Código actualizado",
+      "reconfigure_successful": "Servidor principal actualizado"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Naturgy Red",
+        "menu_options": {
+          "homes": "Viviendas y nombres",
+          "solar": "Amortización de las placas"
+        }
+      },
+      "homes": {
+        "title": "Viviendas de este servidor",
+        "data": {
+          "homes": "Guardar las facturas de",
+          "name_1": "Nombre de la vivienda 1",
+          "name_2": "Nombre de la vivienda 2",
+          "name_3": "Nombre de la vivienda 3",
+          "name_4": "Nombre de la vivienda 4",
+          "name_5": "Nombre de la vivienda 5",
+          "name_6": "Nombre de la vivienda 6"
+        },
+        "data_description": {
+          "homes": "Se aplica en la siguiente lectura. Las facturas ya guardadas no se borran",
+          "name_1": "Nombre corto, como el del barrio. Se usa en el panel y en la carpeta de las facturas"
+        },
+        "description": "Tus viviendas, por número:\n\n{homes_list}"
+      },
+      "solar": {
+        "title": "Amortización de las placas",
+        "description": "Para calcular cuándo se paga la instalación. Todo es opcional: si no tienes placas, déjalo vacío.\n\nLa bonificación del IBI depende de cada ayuntamiento. Ejemplo: en Zaragoza, la ordenanza de 2026 fija un 50 % durante 5 años.",
+        "data": {
+          "solar_cost": "Coste de la instalación, con IVA",
+          "solar_start": "Fecha de puesta en marcha",
+          "solar_self": "Sensor de autoconsumo",
+          "solar_grant_state": "Ayuda pública a la instalación",
+          "solar_grant": "Importe de la ayuda pública",
+          "solar_tax": "Deducción en la declaración de la renta",
+          "solar_ibi": "Cuota anual del IBI, sin la bonificación",
+          "solar_ibi_percent": "Bonificación del IBI",
+          "solar_ibi_years": "Años de bonificación del IBI",
+          "solar_ibi_from": "Primer año con el IBI bonificado"
+        },
+        "data_description": {
+          "solar_cost": "Lo que pagaste en total, sin restar ninguna ayuda",
+          "solar_self": "kWh solares consumidos en casa desde el principio, no los de hoy",
+          "solar_grant_state": "Del Estado o de tu comunidad. Solo se descuenta cuando está cobrada",
+          "solar_tax": "Total que te devuelve Hacienda por las placas, sumando todos los años",
+          "solar_ibi_years": "Los que te han concedido. Si la pides tarde pueden ser menos",
+          "solar_ibi_from": "Por ejemplo, 2027"
+        }
+      },
+      "code": {
+        "title": "Código de enlace",
+        "description": "**Código**\n\n`{code}`\n\n**Dirección de este servidor**\n\n`{url}`\n\nSe envían las facturas en PDF de: **{homes}**",
+        "data": {
+          "new_code": "Crear un código nuevo"
+        },
+        "data_description": {
+          "new_code": "El actual deja de valer y habrá que poner el nuevo en el otro servidor"
+        }
+      }
+    },
+    "error": {
+      "ibi_incomplete": "Para el IBI hacen falta los cuatro datos: cuota, porcentaje, años y primer año",
+      "ibi_year": "Escribe el año completo, por ejemplo 2027",
+      "grant_state": "Indica si la ayuda está solicitada o cobrada",
+      "cost_missing": "Falta el coste de la instalación",
+      "aid_too_high": "Las ayudas superan el coste de la instalación"
+    },
+    "abort": {
+      "no_data": "Todavía no se han recibido los datos. Prueba en unos minutos"
+    }
+  },
+  "entity": {
+    "button": {
+      "refresh": {
+        "name": "Pedir los datos ahora"
+      }
+    },
+    "sensor": {
+      "last_invoice_luz": {
+        "name": "Última factura de luz"
+      },
+      "last_invoice_gas": {
+        "name": "Última factura de gas"
+      },
+      "year_invoiced_luz": {
+        "name": "Luz facturada este año"
+      },
+      "year_invoiced_gas": {
+        "name": "Gas facturado este año"
+      },
+      "last_consumption_luz": {
+        "name": "Consumo de luz del último mes"
+      },
+      "last_consumption_gas": {
+        "name": "Consumo de gas del último mes"
+      },
+      "excedentes_kwh_year": {
+        "name": "Excedentes vertidos este año"
+      },
+      "valoracion_year": {
+        "name": "Valoración de excedentes este año"
+      },
+      "compensacion_year": {
+        "name": "Compensación de excedentes este año"
+      },
+      "carga_bateria_year": {
+        "name": "Cargado en el monedero este año"
+      },
+      "wallet_used_year": {
+        "name": "Descontado del monedero este año"
+      },
+      "wallet_used_total": {
+        "name": "Descontado del monedero"
+      },
+      "wallet_balance": {
+        "name": "Saldo del monedero"
+      },
+      "wallet_added_total": {
+        "name": "Total abonado al monedero"
+      },
+      "wallet_discounted_total": {
+        "name": "Total descontado del monedero"
+      },
+      "wallet_expired_total": {
+        "name": "Total caducado del monedero"
+      },
+      "last_update": {
+        "name": "Última lectura"
+      },
+      "ahorro_excedentes_year": {
+        "name": "Ahorro por excedentes con impuestos este año"
+      },
+      "servicios_iva_year": {
+        "name": "Mantenimiento de la caldera con IVA este año"
+      },
+      "contract_end_luz": {
+        "name": "Fin del contrato de luz"
+      },
+      "contract_end_gas": {
+        "name": "Fin del contrato de gas"
+      },
+      "solar_net_cost": {
+        "name": "Coste de las placas sin ayudas"
+      },
+      "last_sent": {
+        "name": "Último contacto del otro servidor"
+      }
+    }
+  },
+  "exceptions": {
+    "invalid_code": {
+      "message": "El servidor principal no acepta el código de enlace"
+    },
+    "lost_code": {
+      "message": "No se puede descifrar el código de enlace. Elimina Naturgy Red y configúralo de nuevo"
+    },
+    "update_failed": {
+      "message": "No se han recibido los datos: {error}"
+    }
+  },
+  "issues": {
+    "backup_off": {
+      "title": "Las facturas de Naturgy no tienen copia de seguridad",
+      "description": "Las copias automáticas de Home Assistant están desactivadas. Si falla el disco, perderías las facturas y el histórico que Naturgy ya no muestra.\n\nActívalas en **Ajustes → Sistema → Copias de seguridad** y guarda alguna fuera de este servidor."
+    },
+    "backup_not_encrypted": {
+      "title": "La copia de seguridad con tus datos de Naturgy no está cifrada",
+      "description": "La copia incluye tus facturas, tu DNI y la clave que descifra la contraseña de Naturgy. Quien consiga el archivo podría leerlo todo.\n\nActiva el cifrado en **Ajustes → Sistema → Copias de seguridad** y guarda la clave de cifrado fuera de este servidor: sin ella no se puede restaurar."
+    },
+    "backup_only_local": {
+      "title": "La copia de seguridad está solo en este servidor",
+      "description": "Si falla el disco, se pierden a la vez las facturas de Naturgy y su copia.\n\nAñade otra ubicación en **Ajustes → Sistema → Copias de seguridad**, por ejemplo un disco de red o la nube."
+    },
+    "no_contact": {
+      "title": "No llegan los datos del servidor principal",
+      "description": "Hace más de un día que no hay contacto con el otro Home Assistant.\n\nComprueba que está encendido y que su dirección sigue siendo la misma. Se sigue intentando, y los últimos datos se mantienen 7 días."
+    }
+  },
+  "selector": {
+    "solar_grant_state": {
+      "options": {
+        "none": "No la he pedido",
+        "asked": "Solicitada, sin cobrar",
+        "paid": "Cobrada"
+      }
+    }
+  }
+}

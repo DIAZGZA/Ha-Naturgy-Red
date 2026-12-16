@@ -1,0 +1,69 @@
+# 📘 Guía de Ha-Naturgy Red
+
+Los sensores, la tarjeta y los cálculos son los de Ha-Naturgy: se explican en [su guía](https://github.com/DIAZGZA/Ha-Naturgy/blob/main/DOCS.md). Aquí está solo lo propio del enlace.
+
+## 🔄 Cuándo se actualiza
+
+| Servidor | A quién pregunta | Cada cuánto |
+|---|---|---|
+| **Principal** | A Naturgy | Lo que elijas en Ha-Naturgy: una vez al mes por defecto |
+| **Segundo** | Al principal | Cada hora. Si no hay nada nuevo, la respuesta ocupa unos bytes |
+
+El botón ⟳ del segundo servidor pregunta al **principal**, no a Naturgy. Para leer Naturgy de nuevo, usa el botón del principal.
+
+## 📡 Qué se envía
+
+- **Sí:** viviendas con su dirección y CUPS, facturas, consumo, monedero, movimientos, datos de las placas y los PDF guardados en el principal.
+- **No:** la contraseña, el DNI con el que entras ni el sensor de autoconsumo. Ese sensor se elige en cada servidor. El PDF de una factura sí puede llevar el DNI impreso.
+
+Cada servidor puede poner sus propios nombres a las viviendas. Se usan en el panel y en las carpetas.
+
+## ⚙️ Configurar
+
+| Servidor | Qué puedes hacer |
+|---|---|
+| **Principal** | Ver el código de enlace o crear uno nuevo |
+| **Segundo** | Elegir viviendas y nombres, y poner los datos de amortización |
+
+Para cambiar la dirección del principal, en el segundo: **Naturgy Red → ⋮ → Reconfigurar**.
+
+## 🔌 Si se pierde la conexión
+
+| Tiempo sin contacto | Qué pasa en el segundo |
+|---|---|
+| Menos de un día | Mantiene los últimos datos y reintenta cada 10 minutos |
+| Más de un día | Avisa en **Ajustes → Reparaciones** |
+| Más de 7 días | Los sensores pasan a «no disponible». Las facturas y el histórico siguen guardados |
+
+Al recuperar el contacto se pone al día solo.
+
+## 💾 Dónde se guarda
+
+En cada servidor, en `/config/naturgy_facturas/`: los PDF de las viviendas elegidas y la base de datos `naturgy_energia.db`. Lo que deje de enviar el principal **se conserva**.
+
+El segundo servidor también avisa en **Reparaciones** si sus copias de seguridad están apagadas, sin cifrar o solo en el propio servidor.
+
+> Tener los datos en dos casas protege frente a un disco roto, pero cada servidor debe tener además su copia de seguridad.
+
+## 🔔 Aviso de fin de contrato
+
+Créalo solo en el **principal**, con el plano de Ha-Naturgy.
+
+## 🛠️ Problemas frecuentes
+
+| Qué ves | Qué hacer |
+|---|---|
+| **No hay conexión con el servidor principal** | Abre esa dirección desde la otra casa. Si no carga, falla la VPN, Nabu Casa o el dominio. Usa `https://` si tu dirección lo lleva |
+| **El servidor responde, pero todavía no envía datos** | En el principal, añade Naturgy Red en modo **Enviar** y espera a que Ha-Naturgy tenga datos |
+| **El código de enlace no es correcto** | Cópialo entero en **Naturgy Red → Configurar** del principal |
+| **Faltan los PDF en el segundo** | Marca esa vivienda en **Ha-Naturgy → Configurar → Viviendas** del principal. Llegan cuando el principal los descargue |
+| **Tu dominio pide otra contraseña antes de Home Assistant** | Un acceso de ese tipo bloquea el enlace. Excluye la ruta `/api/naturgy_red/enviar` o usa la VPN |
+| **El principal ha bloqueado la dirección del segundo** | Pasa con muchos intentos fallidos si usas `ip_ban_enabled`. Bórrala de `ip_bans.yaml` y reinicia |
+
+## 🧩 Para desarrolladores
+
+Los cálculos, la base de datos, los sensores y la tarjeta se copian de Ha-Naturgy:
+
+```bash
+python herramientas/copiar_comunes.py ../Ha-Naturgy
+```
